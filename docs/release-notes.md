@@ -23,7 +23,7 @@ An extended point carries an assumed diffusivity. Histogram counts support the s
 - Added a self-contained artificial example, a cross-version test, release-specific references, installation instructions and a CPU workflow.
 - Applied the reviewed test-only correction to the trajectory reader. One test requires rejection of a tilted box. The other tests use a separate orthorhombic fixture and compare serial and spawned workers.
 - Documented the PACF cutoff, sign convention and automatic central-window choice. No numerical corrections were applied to the source trees. Historical validation results in [the older report](RELEASE_VALIDATION.md) describe different builds.
-- Preserved both `production` folders byte for byte relative to the preceding repository bundle. The folders already contained the test-only correction.
+- Preserved all production Python modules and their source fingerprints. The [original archive commit](https://github.com/somdevpahari/PeMIA/tree/607ac2ebf0be437141e6d7c5676f8dc3a6404276/production) retains both historical folders byte for byte. Each historical folder on the current branch differs from that snapshot only in one floating-point test tolerance, as explained in the [test guide](testing.md).
 
 ## What remains important
 

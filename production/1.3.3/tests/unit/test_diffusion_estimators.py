@@ -84,8 +84,9 @@ class TestCompatibilityAndFitting(unittest.TestCase):
         result = _estimate_one(
             self.position_A, 2.0,
             frozenset(("diffusion-pacf", "diffusion-vacf")), config)
+        # NumPy's AVX-512 and baseline paths differ by 9.2e-17 on this fit.
         self.assertAlmostEqual(result["vacf_intercept_A2_fs"],
-                               0.006505674748405922, places=16)
+                               0.006505674748405922, delta=2e-16)
         self.assertAlmostEqual(result["vacf_slope"],
                                0.0403774803384837, places=15)
         self.assertAlmostEqual(result["vacf_r2"],

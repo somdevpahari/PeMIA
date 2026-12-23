@@ -54,6 +54,16 @@ See the [machine-readable local test report](../validation/cpu-results.json) for
 
 The eight [demo checks](../tools/test_demo.py) read a synthetic paired dataset in each version in a separate interpreter. One independently reconstructs a 200-bin potential for each of two labels by summing a triangular kernel against the density. Another compares shared columns, excluding hardware-dependent timings. The numerical tolerances are `rtol=1e-7` and `atol=1e-10`, with matching NaNs accepted. Agreement refers to these inputs. An exact equality at a positive PACF cutoff can give a different result in 1.1.0.
 
+## Floating-point portability
+
+The seeded Ornstein–Uhlenbeck regression checks the historical VACF fit. With NumPy 2.3.5, the intercept was 0.006505674748405922 Å²/fs on the local CPU and 0.006505674748405830 Å²/fs on the hosted runner. Disabling AVX-512 locally reproduced the latter result. Each version now compares the same reference intercept with an absolute tolerance of 2 × 10⁻¹⁶ Å²/fs. The slope, R² and FFT algorithm checks are unchanged. This tolerance applies only to the test. No simulation data or estimator code changed.
+
+The [original study folders](https://github.com/somdevpahari/PeMIA/tree/607ac2ebf0be437141e6d7c5676f8dc3a6404276/production) retain the previous assertions. On an AVX-512-capable x86 system, exercise the alternate path from the repository root with the following command.
+
+```bash
+NPY_DISABLE_CPU_FEATURES=AVX512F bash tools/test_all.sh --full
+```
+
 ## Where to look when a test fails
 
 | Area | Tests |

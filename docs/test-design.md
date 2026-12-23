@@ -19,7 +19,7 @@ It runs:
 Dense-series coverage includes strict/range-efficient XVG input, malformed and
 nonuniform timestamps, scientific notation, legacy text formats, unit/jump
 guards, direct/full/chunked FFT equivalence, explicit GPU failure/fallback,
-PACF cutoff integration, corrected D(s), bit-stable Python-legacy OU output,
+PACF cutoff integration, corrected D(s), Python-legacy OU regression within the [documented tolerance](testing.md),
 partial/strict failures, CLI/output/checkpoint wiring, and a diffusion-only run
 without MDAnalysis.
 
