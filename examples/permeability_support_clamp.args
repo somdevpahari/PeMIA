@@ -2,9 +2,9 @@ permeability
 --pmf profile_cumulative_40_SYSTEM.xvg
 --pmf-bootstrap bsProfs_cumulative_40_SYSTEM.xvg
 --pmf-histogram histo_cumulative_40_SYSTEM.xvg
---windows a1_SYSTEM_windows.tsv
---diffusion-blocks a1_SYSTEM_diffusion_blocks.tsv
---metadata a1_SYSTEM_metadata.json
+--windows pemia_SYSTEM_windows.tsv
+--diffusion-blocks pemia_SYSTEM_diffusion_blocks.tsv
+--metadata pemia_SYSTEM_metadata.json
 -o permeability_SYSTEM
 --path symmetric-full
 --estimators both

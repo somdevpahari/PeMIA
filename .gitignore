@@ -4,7 +4,7 @@ __pycache__/
 .venv*/
 build/
 /dist/*
-!/dist/a1_analysis_suite-1.4.0-py3-none-any.whl
+!/dist/pemia-1.4.0-py3-none-any.whl
 .pytest_cache/
 fixtures/
 local-data/

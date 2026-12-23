@@ -1,4 +1,4 @@
-# Run with: a1 @examples/run_diffusion.args
+# Run with: pemia @examples/run_diffusion.args
 diffusion
 -l examples/pullx_windows.example.txt
 -o diffusion

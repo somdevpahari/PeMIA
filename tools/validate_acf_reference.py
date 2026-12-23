@@ -14,8 +14,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from a1_analysis.models import AnalysisConfig  # noqa: E402
-from a1_analysis.timeseries import analyze_diffusion_series, read_series  # noqa: E402
+from pemia.models import AnalysisConfig  # noqa: E402
+from pemia.timeseries import analyze_diffusion_series, read_series  # noqa: E402
 
 
 def build_parser() -> argparse.ArgumentParser:

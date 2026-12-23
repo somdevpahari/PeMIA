@@ -1,4 +1,4 @@
-# Structure selection for the A1 umbrella series
+# Structure selection for the PeMIA umbrella series
 
 ## Input contract
 

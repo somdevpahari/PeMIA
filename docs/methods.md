@@ -28,7 +28,7 @@ $$
 
 `plugins/desolvation.py` counts each water oxygen only once if it falls within 0.50 nm of any peptide heavy atom. The fixed-core count uses a cylinder of radius 1.5 nm centered laterally on the peptide with a 1.0 nm vertical half-width around the membrane center. The adaptive definition uses projected distances to peptide heavy atoms. In bins of thickness $\Delta z$, the cylindrical number density is $\langle N(z)\rangle/(\pi r^2\Delta z)$. The local profile uses the number of frames with a valid local midplane.
 
-For the local phosphorus planes with vertical means $z_+$ and $z_-$ relative to the membrane center, the midpoint is $(z_++z_-)/2$ and thickness is $z_+-z_-$. The [separate relaxation analysis](../standalone/a1_membrane_relaxation_rev2.py) fixes leaflet identities at its first analyzed frame and compares local and far regions in each frame. It diagnoses drift and temporal change. Inspect the warnings before interpreting local remodeling as equilibrated. This is separate from the framewise local split in `geometry.local_midplane`.
+For the local phosphorus planes with vertical means $z_+$ and $z_-$ relative to the membrane center, the midpoint is $(z_++z_-)/2$ and thickness is $z_+-z_-$. The [separate relaxation analysis](../standalone/pemia_membrane_relaxation_rev2.py) fixes leaflet identities at its first analyzed frame and compares local and far regions in each frame. It diagnoses drift and temporal change. Inspect the warnings before interpreting local remodeling as equilibrated. This is separate from the framewise local split in `geometry.local_midplane`.
 
 ## Hydrogen bonds, contact geometry and backbone
 
@@ -58,7 +58,7 @@ $$
 D_{\rm PACF}=\frac{C_0^2}{\int_0^{t_c}C(t)\,dt}.
 $$
 
-The production code integrates with trapezoids. Version 1.1.0 checks strict less-than at an interval's left endpoint. Versions 1.3.3 and 1.4.0 include the first sampled point at or below the threshold. Consult `timeseries/integration.py` for the zero-cutoff behavior. Conversion from Å²/fs to cm²/s multiplies by 0.1. See [Hummer](https://doi.org/10.1088/1367-2630/7/1/034) and [Gaalswyk et al.](https://doi.org/10.1021/acs.jctc.6b00747).
+PeMIA 1.4.0 integrates with trapezoids. For a positive cutoff, it includes the first sampled point at or below the threshold. Check the [study snapshot](study.md) for earlier cutoff behavior. Consult `timeseries/integration.py` for the zero-cutoff behavior. Conversion from Å²/fs to cm²/s multiplies by 0.1. See [Hummer](https://doi.org/10.1088/1367-2630/7/1/034) and [Gaalswyk et al.](https://doi.org/10.1021/acs.jctc.6b00747).
 
 For the alternative estimator, `timeseries/correlation.py` takes a centered finite difference and removes its residual mean. Write $a=\langle x^2\rangle$, $b=\langle v^2\rangle$ and $L(s)=\Delta t\sum_j e^{-sj\Delta t}C_v(j)$. The expression coded in `timeseries/fitting.py` is
 
@@ -68,4 +68,4 @@ $$
 
 The workflow fits an intercept as $s$ approaches zero. Inspect bracketing failures and the number of valid blocks. The finite sums and fit rules implement the generalized Langevin approach [discussed here](https://doi.org/10.1021/acs.jctc.6b00747).
 
-The optional inhomogeneous solubility–diffusion framework uses $P^{-1}=\int \exp[(W(z)-W_{\rm bulk})/(RT)]/D(z)\,dz$ with consistent molar energy units. A factor of two for a mirrored half path assumes symmetry. See [Marrink and Berendsen](https://doi.org/10.1021/j100066a040) and [Mazzanti and Ha-Duong](https://doi.org/10.3390/ijms24055021). Because diffusion estimates disagree, the A1 study prioritizes the thermodynamic comparisons. A few example frames cannot reproduce the 40 ns quantities above.
+The optional inhomogeneous solubility–diffusion framework uses $P^{-1}=\int \exp[(W(z)-W_{\rm bulk})/(RT)]/D(z)\,dz$ with consistent molar energy units. A factor of two for a mirrored half path assumes symmetry. See [Marrink and Berendsen](https://doi.org/10.1021/j100066a040) and [Mazzanti and Ha-Duong](https://doi.org/10.3390/ijms24055021). Because diffusion estimates disagree, the PeMIA study prioritizes the thermodynamic comparisons. A few example frames cannot reproduce the 40 ns quantities above.

@@ -1,5 +1,5 @@
 acf-diagnostics
---windows a1_ltx-315_pope_popg_windows.tsv
+--windows pemia_ltx-315_pope_popg_windows.tsv
 --pmf profile_cumulative_40_ltx_pope_popg.xvg
 --path-root /path/to/ltx-315_pope_popg
 -o acf_ltx-315_pope_popg

@@ -1,4 +1,4 @@
-"""Direct numerical parity checks against the frozen validated rev2/rev6 files."""
+"""Direct numerical parity checks against the reference rev2/rev6 files."""
 
 import importlib.util
 from pathlib import Path
@@ -6,23 +6,23 @@ import unittest
 
 import numpy as np
 
-from a1_analysis.coordination import classify_coordination
-from a1_analysis.crossovers import crossover_points
-from a1_analysis.electrostatics import (
+from pemia.coordination import classify_coordination
+from pemia.crossovers import crossover_points
+from pemia.electrostatics import (
     charge_weighted_coupling,
     neutralizing_background,
     poisson_potential,
     reference_to_outer_region,
     symmetrize,
 )
-from a1_analysis.geometry import (
+from pemia.geometry import (
     guarded_reaction_coordinate,
     local_midplane,
     minimum_image,
     partition_core_counts,
     symmetric_edges,
 )
-from a1_analysis.statistics import (
+from pemia.statistics import (
     demixing_ratio_of_mean_mole_fractions,
     instantaneous_mole_fraction_enrichment,
     ratio_of_means,
@@ -35,14 +35,14 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def load(name, filename):
-    spec = importlib.util.spec_from_file_location(name, ROOT / "legacy" / filename)
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tests" / "reference" / filename)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-DES = load("legacy_des", "a1_desolvation_rev2.py")
-XI = load("legacy_xi", "a1_xi_resolved_rev6.py")
+DES = load("legacy_des", "pemia_desolvation_rev2.py")
+XI = load("legacy_xi", "pemia_xi_resolved_rev6.py")
 
 
 class TestDesolvationParity(unittest.TestCase):

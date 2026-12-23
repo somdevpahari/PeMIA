@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from a1_analysis.cli import main
+from pemia.cli import main
 
 
 class TestPermeabilityCli(unittest.TestCase):

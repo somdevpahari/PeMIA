@@ -7,12 +7,12 @@ import unittest
 
 import numpy as np
 
-from a1_analysis.engine import _frame_context
-from a1_analysis.errors import GeometryError
-from a1_analysis.models import AnalysisConfig, WindowSpec
-from a1_analysis.plugins.base import FrameContext, WindowResources
-from a1_analysis.plugins.demixing import DemixingPlugin
-from a1_analysis.plugins.ions import IonPlugin
+from pemia.engine import _frame_context
+from pemia.errors import GeometryError
+from pemia.models import AnalysisConfig, WindowSpec
+from pemia.plugins.base import FrameContext, WindowResources
+from pemia.plugins.demixing import DemixingPlugin
+from pemia.plugins.ions import IonPlugin
 
 
 class _Group:

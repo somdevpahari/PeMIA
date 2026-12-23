@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Synthetic/regression checks for a1_membrane_relaxation_rev2.py.
+"""Synthetic/regression checks for pemia_membrane_relaxation_rev2.py.
 
-No recorded A1 result is used. The bilayer geometry, dimple amplitude, temporal
+No recorded PeMIA result is used. The bilayer geometry, dimple amplitude, temporal
 relaxation, segment overlap, and expected tail behaviour are constructed by
 the test itself.
 """
@@ -21,9 +21,9 @@ from MDAnalysis.coordinates.memory import MemoryReader
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import a1_membrane_relaxation_rev2 as R
+import pemia_membrane_relaxation_rev2 as R
 
-SCRIPT = os.path.join(HERE, "a1_membrane_relaxation_rev2.py")
+SCRIPT = os.path.join(HERE, "pemia_membrane_relaxation_rev2.py")
 
 NX = NY = 16
 LX = LY = 80.0
@@ -172,7 +172,7 @@ check_true("time reset is detected",
            not R.time_diagnostics([0, 1000, 500, 1500])["monotonic"])
 
 
-tmp = tempfile.mkdtemp(prefix="a1-relax-rev2-test-")
+tmp = tempfile.mkdtemp(prefix="pemia-relax-rev2-test-")
 try:
     print("\n--- flat membrane deformation ---")
     result, row, outdir = run_case(tmp, "flat", "flat")

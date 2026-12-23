@@ -1,4 +1,0 @@
-# topology trajectory optional_label
-dist_0.0/umbrella_0.0.tpr dist_0.0/umbrella_0.0_fix.xtc w000
-dist_0.1/umbrella_0.1.tpr dist_0.1/umbrella_0.1_fix.xtc w001
-

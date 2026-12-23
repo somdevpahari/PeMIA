@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the modular suite and both frozen legacy regression suites."""
+"""Run the modular suite and both reference regression suites."""
 
 from pathlib import Path
 import os
@@ -27,12 +27,12 @@ def main() -> int:
         ROOT, environment)
     legacy = run(
         [sys.executable, "-m", "unittest", "-v",
-         "test_a1_desolvation_rev2.py", "test_a1_xi_resolved_rev6.py"],
-        ROOT / "legacy")
+         "test_pemia_desolvation_rev2.py", "test_pemia_xi_resolved_rev6.py"],
+        ROOT / "tests" / "reference")
     if modular or integration or legacy:
         print(f"FAILED: modular={modular} integration={integration} legacy={legacy}")
         return 1
-    print("PASS: modular, integration/skip, and frozen legacy suites")
+    print("PASS: modular, integration/skip, and reference suites")
     return 0
 
 

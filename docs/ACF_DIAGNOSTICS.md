@@ -1,6 +1,6 @@
 # Representative autocorrelation diagnostics
 
-`a1 acf-diagnostics` recomputes compact, publication-oriented position-ACF
+`pemia acf-diagnostics` recomputes compact, publication-oriented position-ACF
 diagnostics for three umbrella windows: membrane core, interfacial surface, and
 bulk solvent. It reads only those three pull-coordinate files. A previous run
 does not need to have used `--save-correlation-curves`.
@@ -35,9 +35,9 @@ cropped.
 ## Representative-window selection
 
 The core and solvent targets default to measured xi values of 0 and 5 nm. If a
-PMF is supplied, the surface target is its global minimum after the PMF-to-A1
+PMF is supplied, the surface target is its global minimum after the PMF-to-PeMIA
 coordinate sign has been resolved. Without a PMF, the surface fallback is 2 nm.
-The nearest three *distinct* A1 windows are chosen jointly and recorded in all
+The nearest three *distinct* PeMIA windows are chosen jointly and recorded in all
 machine-readable outputs. Override a target with `--core-xi`, `--surface-xi`,
 or `--solvent-xi` when the physical interface in a system is elsewhere. Pin an
 exact table label with `--core-window`, `--surface-window`, or
@@ -53,7 +53,7 @@ core representative. Pass `--core-window w001`; the plot will show only the
 measured xi, while the exact `w001` label remains in the TSV/JSON provenance.
 The PMF sign is still resolved as `xi_measured = -xi_PMF`, and the surface and
 solvent representatives are selected from their measured coordinates. The
-historical automatic-selection audit remains under `validation/`.
+[historical selection audit](https://github.com/somdevpahari/PeMIA/blob/study-reproducibility-v1/validation/acf_ltx315_representative_selection.json) is in the study snapshot.
 
 ## Recommended LTX-315 / POPE / POPG command
 
@@ -61,8 +61,8 @@ For the existing 0--40 ns selection, use a 5 ns full-series diagnostic and the
 same four independent 10 ns blocks used for the estimate:
 
 ```bash
-a1 acf-diagnostics \
-  --windows a1_ltx-315_pope_popg_windows.tsv \
+pemia acf-diagnostics \
+  --windows pemia_ltx-315_pope_popg_windows.tsv \
   --pmf profile_cumulative_40_ltx_pope_popg.xvg \
   --path-root /path/to/ltx-315_pope_popg \
   -o acf_ltx-315_pope_popg \
@@ -88,7 +88,7 @@ multiplying peak memory.
 For a complete absolute-time 100--150 ns extension, use:
 
 ```bash
-a1 acf-diagnostics ... \
+pemia acf-diagnostics ... \
   -b 100 -e 150 --nblocks 5 \
   --full-max-lag-ps 5000 --block-max-lag-ps 2000
 ```

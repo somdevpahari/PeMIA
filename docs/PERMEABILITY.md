@@ -4,8 +4,8 @@ For the physical model see [Marrink and Berendsen (1994)](https://doi.org/10.102
 
 ## Scope
 
-`a1 permeability` combines an existing WHAM PMF with the diffusion profile
-already written by A1. It does not reopen a trajectory or recompute a
+`pemia permeability` combines an existing WHAM PMF with the diffusion profile
+already written by PeMIA. It does not reopen a trajectory or recompute a
 correlation function. The implementation supersedes the archived
 `compute_perm_profiles_v3.py` workflow while retaining its physical model and
 adding unit/sign validation, uncertainty propagation, QC, provenance, and
@@ -14,15 +14,15 @@ figures.
 Required inputs:
 
 - the WHAM PMF (`profile*.xvg`);
-- the A1 master table (`*_windows.tsv`).
+- the PeMIA master table (`*_windows.tsv`).
 
 Strongly recommended inputs:
 
 - WHAM whole bootstrap profiles (`bsProfs*.xvg`);
 - the matching WHAM umbrella histogram (`histo*.xvg`) when using
   `--coverage-policy support-clamp`;
-- A1 diffusion blocks (`*_diffusion_blocks.tsv`);
-- A1 metadata (`*_metadata.json`).
+- PeMIA diffusion blocks (`*_diffusion_blocks.tsv`);
+- PeMIA metadata (`*_metadata.json`).
 
 `bsResult*.xvg` contains pointwise standard deviations but not the correlated
 profiles. It is not substituted for `bsProfs`, because independently sampling
@@ -50,7 +50,7 @@ profile. Other explicit choices are `right`, `left`, and `none`.
 
 ## Coordinate and path choices
 
-A1 diffusion uses `xi_measured`, positive from the bilayer center toward bulk.
+PeMIA diffusion uses `xi_measured`, positive from the bilayer center toward bulk.
 The historical WHAM inputs use the opposite sign. `--pmf-x-sign auto` selects
 the sign with uniquely better diffusion-grid coverage and records the choice;
 an ambiguous profile is rejected and requires `as-is` or `negate`.
@@ -99,12 +99,12 @@ The uploaded PMF is a one-leaflet profile from approximately 5 nm in bulk to
 the bilayer center. For a symmetric transbilayer estimate:
 
 ```bash
-a1 permeability \
+pemia permeability \
   --pmf profile_cumulative_40_ltx_pope_popg.xvg \
   --pmf-bootstrap bsProfs_cumulative_40_ltx_pope_popg.xvg \
-  --windows a1_ltx-315_pope_popg_windows.tsv \
-  --diffusion-blocks a1_ltx-315_pope_popg_diffusion_blocks.tsv \
-  --metadata a1_ltx-315_pope_popg_metadata.json \
+  --windows pemia_ltx-315_pope_popg_windows.tsv \
+  --diffusion-blocks pemia_ltx-315_pope_popg_diffusion_blocks.tsv \
+  --metadata pemia_ltx-315_pope_popg_metadata.json \
   -o permeability_ltx-315_pope_popg \
   --path symmetric-full \
   --estimators both \
@@ -131,13 +131,13 @@ center than the mean coordinate assigned to the first diffusion window. They
 can be post-processed without new MD or a new ACF calculation:
 
 ```bash
-a1 permeability \
+pemia permeability \
   --pmf profile_cumulative_40_SYSTEM.xvg \
   --pmf-bootstrap bsProfs_cumulative_40_SYSTEM.xvg \
   --pmf-histogram histo_cumulative_40_SYSTEM.xvg \
-  --windows a1_SYSTEM_windows.tsv \
-  --diffusion-blocks a1_SYSTEM_diffusion_blocks.tsv \
-  --metadata a1_SYSTEM_metadata.json \
+  --windows pemia_SYSTEM_windows.tsv \
+  --diffusion-blocks pemia_SYSTEM_diffusion_blocks.tsv \
+  --metadata pemia_SYSTEM_metadata.json \
   -o permeability_SYSTEM \
   --path symmetric-full \
   --estimators both \
@@ -161,7 +161,7 @@ systems being compared.
 
 ## Uncertainty
 
-Each WHAM bootstrap dataset is retained as one whole PMF profile. Each A1 time
+Each WHAM bootstrap dataset is retained as one whole PMF profile. Each PeMIA time
 block is retained as one whole diffusion profile across xi. The uncertainty
 ensemble is their Cartesian product. With 100 WHAM profiles and four diffusion
 blocks, 400 scalar permeability draws are written.
@@ -183,14 +183,14 @@ The current metadata stores PACF block values for cutoffs 0.02, 0.01, 0.005,
 0.001, and 0. A saved alternative can be post-processed without the raw ACF:
 
 ```bash
-a1 permeability ... \
+pemia permeability ... \
   --estimators pacf \
   --pacf-sensitivity-cutoff 0.005
 ```
 
 Both the point diffusion profile and block ensemble are then rebuilt from that
 saved cutoff. A cutoff absent from metadata, a different maximum physical lag,
-or a new decay fit requires rerunning `a1 diffusion` from pullx. Raw correlation
+or a new decay fit requires rerunning `pemia diffusion` from pullx. Raw correlation
 curves are useful for visual diagnosis but are not required for the standard
 resistance integral.
 

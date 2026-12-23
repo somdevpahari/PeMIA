@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test the eight-frame fixture from make_fixtures.py using the archived release or 1.4.0."""
+"""Test the eight-frame fixture from make_fixtures.py using PeMIA 1.4.0."""
 import argparse, hashlib, json, os, sys, tempfile, shutil
 from pathlib import Path
 import numpy as np
@@ -13,19 +13,18 @@ def require(ok,message):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('fixture',type=Path,help='Directory containing fixture.json')
-    p.add_argument('--current', action='store_true', help='use 1.4.0 on a copy of the same source fixture')
     a=p.parse_args()
     folder=a.fixture.resolve()
     m=json.loads((folder/'fixture.json').read_text())
-    require(m['window']=='w001' and m['version'] in ('1.1.0','1.3.3'),'Unexpected fixture')
-    version='1.4.0' if a.current else m['version']
-    src=ROOT/'src' if a.current else ROOT/'production'/version/'src'
+    require(m['window']=='w001' and m['frames']==8 and m['nsamples']==35001,'Unexpected fixture')
+    version='1.4.0'
+    src=ROOT/'src'
     sys.path.insert(0,str(src))
-    from a1_analysis import AnalysisConfig,WindowSpec,__version__
-    from a1_analysis.engine import analyze_window
-    from a1_analysis.registry import resolve_analyses
-    from a1_analysis.timeseries import read_series
-    from a1_analysis.timeseries.correlation import central_velocity,autocorrelation_direct,autocorrelation_fft_cpu
+    from pemia import AnalysisConfig,WindowSpec,__version__
+    from pemia.engine import analyze_window
+    from pemia.registry import resolve_analyses
+    from pemia.timeseries import read_series
+    from pemia.timeseries.correlation import central_velocity,autocorrelation_direct,autocorrelation_fft_cpu
     require(version==__version__,'Wrong version loaded')
     with tempfile.TemporaryDirectory() as d:
         d=Path(d)

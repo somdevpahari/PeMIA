@@ -4,8 +4,8 @@ from pathlib import Path
 
 import numpy as np
 
-from a1_analysis.errors import ConfigurationError
-from a1_analysis.permeability.core import (
+from pemia.errors import ConfigurationError
+from pemia.permeability.core import (
     assess_histogram_support,
     endpoint_diffusion_bounds,
     integrate_resistance,
@@ -14,12 +14,12 @@ from a1_analysis.permeability.core import (
     select_integration_grid,
     zero_pmf_profiles,
 )
-from a1_analysis.permeability.readers import (
+from pemia.permeability.readers import (
     read_diffusion_series,
     read_histogram,
     read_pmf,
 )
-from a1_analysis.permeability.uncertainty import propagate_uncertainty
+from pemia.permeability.uncertainty import propagate_uncertainty
 
 
 class TestPermeabilityCore(unittest.TestCase):

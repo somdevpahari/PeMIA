@@ -1,6 +1,6 @@
 # Testing strategy
 
-See the [current results and combined runner](testing.md) for all three packages.
+See the [current results and combined runner](testing.md) for PeMIA 1.4.0.
 
 ## One command
 
@@ -11,7 +11,7 @@ python3 run_tests.py
 It runs:
 
 1. modular pure/unit/CLI/output/checkpoint tests;
-2. direct numerical parity tests against frozen rev2/rev6 helpers;
+2. direct numerical parity tests against [rev2/rev6 test helpers](../tests/reference);
 3. a real-reader `MDAnalysisTests` smoke test when those packages are present;
 4. all 46 desolvation-rev2 tests;
 5. all 121 xi-rev6 tests.
@@ -50,7 +50,7 @@ inspection, and conformation output. To additionally compare a serial run with
 two spawned MDAnalysis worker processes, use:
 
 ```bash
-A1_RUN_SLOW_INTEGRATION=1 python3 run_tests.py
+PEMIA_RUN_SLOW_INTEGRATION=1 python3 run_tests.py
 ```
 
 ## Production-environment integration
@@ -60,11 +60,11 @@ The machine with MDAnalysis and MDAnalysisTests should additionally run:
 ```bash
 python3 -m pip install -e .
 python3 run_tests.py
-a1 run ... --analyses all --dry-run -v
+pemia run ... --analyses all --dry-run -v
 ```
 
 Then analyze one complete representative window with `--workers 1` and compare
-against the two frozen scripts using exactly the same frame range and stride.
+against the two reference scripts using exactly the same frame range and stride.
 Required comparisons:
 
 - frame count and measured xi;
@@ -78,7 +78,7 @@ Finally run two or more windows with `--workers 2` and compare every numeric
 output to `--workers 1`. Parallelism must change timing only, never ordering or
 values.
 
-For the supplied NPAT pull coordinate, additionally run:
+If you have the original NPAT pull coordinate, additionally run:
 
 ```bash
 python3 tools/validate_acf_reference.py \
@@ -109,7 +109,7 @@ or oversized trajectories.
 Install matching versions of MDAnalysis and MDAnalysisTests. The PeMIA
 review used 2.9.0 for both. Run the complete optional suite with
 
-    A1_RUN_SLOW_INTEGRATION=1 OPENBLAS_NUM_THREADS=1 python run_tests.py
+    PEMIA_RUN_SLOW_INTEGRATION=1 OPENBLAS_NUM_THREADS=1 python run_tests.py
 
 Inspect the individual test groups for skips. The supplied tilted
 fixture exercises rejection. A four-frame synthetic orthorhombic

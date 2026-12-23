@@ -1,6 +1,6 @@
 # Verification and test guide
 
-The root suite tests PeMIA 1.4.0. The release runner also checks the archived Python sources, historical command lines, standalone relaxation script and representative-frame tool. All numerical calculations below are local CPU tests.
+The full CPU workflow checks PeMIA 1.4.0, the installation wheel, both worker configurations, trajectory reading, the relaxation helper and representative-frame selection. The [study snapshot](study.md) contains the cross-version tests and historical command checks.
 
 ## Reproduce the checks
 
@@ -12,16 +12,16 @@ python -m pip check
 bash tools/test_all.sh --full
 ```
 
-The full command requires MDAnalysisTests. It enables the spawned-worker comparison. The shorter `bash tools/test_all.sh` allows optional reader checks to skip, omits the additional cross-version example and skips the separate relaxation suite. Check each group for skips. The full CPU job is also defined in [GitHub Actions](../.github/workflows/validation.yml). This report covers local verification. The [Actions history](https://github.com/somdevpahari/PeMIA/actions) records hosted runs separately.
+The full command requires MDAnalysisTests. It enables the spawned-worker comparison. The shorter `bash tools/test_all.sh` allows optional reader checks to skip, omits the paired demonstration and skips the separate relaxation suite. Check each group for skips. The full CPU job is also defined in [GitHub Actions](../.github/workflows/validation.yml). This report covers local verification. The [Actions history](https://github.com/somdevpahari/PeMIA/actions) records hosted runs separately.
 
 ### Pick a narrower test
 
 ```bash
 # Primary source, including the test-only orthorhombic reader
-A1_RUN_SLOW_INTEGRATION=1 OPENBLAS_NUM_THREADS=1 python run_tests.py
+PEMIA_RUN_SLOW_INTEGRATION=1 OPENBLAS_NUM_THREADS=1 python run_tests.py
 # Just the CLI tests for the endpoint policies added in 1.4.0
 PYTHONPATH=src python -m unittest discover -s tests/unit -p 'test_permeability_cli.py' -v
-# A paired synthetic example through all versions
+# A paired synthetic example with one and two workers
 python tools/test_demo.py -v
 # Independent helpers
 python standalone/test_relaxation_rev2.py
@@ -30,16 +30,17 @@ python selection/test_cluster.py
 
 ## CPU build record
 
-| Suite | 1.4.0 | 1.3.3 | 1.1.0 |
-|---|---:|---:|---:|
-| Modular tests | 190 | 183 | 165 |
-| MDAnalysis reader tests | 3 | 3 | 3 |
-| Frozen legacy tests | 167 | 167 | 167 |
-| **Passed in each version** | **360** | **353** | **335** |
+| Suite | Passed |
+|---|---:|
+| Modular tests | 190 |
+| MDAnalysis reader and worker tests | 3 |
+| Numerical reference tests | 167 |
+| Two-window demonstration | 8 |
+| Frame selection | 9 |
+| Standalone relaxation checks | 21 |
+| **Total** | **398** |
 
-The cross-version demo adds eight tests, frame selection adds nine tests, and the standalone relaxation script reports 21 checks. None were skipped in the full local run. Legacy checks repeat in each version. These counts are executions, not independent physical validations or line-coverage percentages.
-
-See the [machine-readable local test report](../validation/cpu-results.json) for group counts and environment versions. The [historical reports](RELEASE_VALIDATION.md) refer to earlier wheels, fixtures and datasets. The [NPAT example](REAL_DATA_VALIDATION.md) describes a distinct validation dataset. Its temperature, cadence and time range are not the production protocol for all 15 systems.
+The full local run had no skips. This count combines test cases and standalone checks. The [machine-readable record](../validation/cpu-results.json) identifies the environment and wheel. In addition, the release check compares every Python module in the wheel with its source, parses all six example argument files and checks 14 signed dihedrals. The [archived NPAT example](https://github.com/somdevpahari/PeMIA/blob/study-reproducibility-v1/docs/REAL_DATA_VALIDATION.md) uses a separate dataset.
 
 ## Which inputs were exercised?
 
@@ -49,16 +50,18 @@ See the [machine-readable local test report](../validation/cpu-results.json) for
 | Four-frame mock orthorhombic fixture | Conformation, dry run, serial and two-worker parity | Test-only conversion after unwrapping in the original lattice |
 | [Artificial two-window system](../examples/make_demo.py) | All ten registered analyses, labels, time grids, output parity and independent potential reconstruction | Real PSF, XTC and XVG file I/O with constructed coordinates |
 | [Original backbone excerpt](../examples/backbone_example.pdb) | Fourteen signed dihedrals and frame-selection geometry | BIP8 POPC:CHOL w001 at 40,000 ps, 27 atoms |
-| [Historical source IDs](../validation/source_ids.json) and [commands](production.json) | Source integrity and parser compatibility | 15 system assignments and 931 listed windows |
+| [Source fingerprint](../validation/source_ids.json) and [wheel](../dist/pemia-1.4.0-py3-none-any.whl) | Package identity, source parity and entry point | PeMIA 1.4.0 |
 | Original short TPR/XTC/XVG excerpts | Optional on-cluster integration | Unavailable in this build. See [the extraction procedure](study.md). |
 
-The eight [demo checks](../tools/test_demo.py) read a synthetic paired dataset in each version in a separate interpreter. One independently reconstructs a 200-bin potential for each of two labels by summing a triangular kernel against the density. Another compares shared columns, excluding hardware-dependent timings. The numerical tolerances are `rtol=1e-7` and `atol=1e-10`, with matching NaNs accepted. Agreement refers to these inputs. An exact equality at a positive PACF cutoff can give a different result in 1.1.0.
+The eight [demo tests](../tools/test_demo.py) run the same two labels through all ten registered analyses with one and two workers. One test reconstructs a 200-bin potential by summing a triangular kernel against the charge density. Another compares the output columns using `rtol=1e-7`, `atol=1e-10` and matching NaNs, excluding timings.
+
+A separate local check ran the bundled wheel and the pre-rename 1.4.0 source at [ddc2013](https://github.com/somdevpahari/PeMIA/tree/ddc20137bfd4e5a8036ab22f36e27390d1ef0902) on identical inputs using the [tutorial](tutorial.md) command. Eighteen TSV, XVG and DAT files matched byte for byte. For each of the two rows of the window table, 157 fields matched exactly. Only `elapsed_s`, `frames_per_s` and `samples_per_s` differed. The comparison excludes run logs, summaries, metadata and checkpoints, which record run-specific information.
 
 ## Floating-point portability
 
-The seeded Ornstein–Uhlenbeck regression checks the historical VACF fit. With NumPy 2.3.5, the intercept was 0.006505674748405922 Å²/fs on the local CPU and 0.006505674748405830 Å²/fs on the hosted runner. Disabling AVX-512 locally reproduced the latter result. Each version now compares the same reference intercept with an absolute tolerance of 2 × 10⁻¹⁶ Å²/fs. The slope, R² and FFT algorithm checks are unchanged. This tolerance applies only to the test. No simulation data or estimator code changed.
+The seeded Ornstein–Uhlenbeck regression checks the historical VACF fit. With NumPy 2.3.5, the intercept was 0.006505674748405922 Å²/fs on the local CPU and 0.006505674748405830 Å²/fs on the hosted runner. Disabling AVX-512 locally reproduced the latter result. The test compares the same reference intercept with an absolute tolerance of 2 × 10⁻¹⁶ Å²/fs. The slope, R² and FFT algorithm checks are unchanged. This tolerance applies only to the test. No simulation data or estimator code changed.
 
-The [original study folders](https://github.com/somdevpahari/PeMIA/tree/607ac2ebf0be437141e6d7c5676f8dc3a6404276/production) retain the previous assertions. On an AVX-512-capable x86 system, exercise the alternate path from the repository root with the following command.
+On an AVX-512-capable x86 system, exercise the alternate path from the repository root with the following command.
 
 ```bash
 NPY_DISABLE_CPU_FEATURES=AVX512F bash tools/test_all.sh --full
@@ -82,8 +85,6 @@ NPY_DISABLE_CPU_FEATURES=AVX512F bash tools/test_all.sh --full
 
 The tests do not rerun molecular dynamics or WHAM. They do not measure convergence, resolve the diffusion-estimator disagreement or establish independence between windows. The local CPU test run did not exercise CUDA. The original production TPR files, XTC trajectories and full pull traces are outside the release archive.
 
-## GPU execution in the original study
+## GPU execution
 
-The historical [commands](production_commands.md) requested GPU processing for dense-series correlations. The archived diffusion-block tables recorded `gpu` and `fft-full` on all 3,724 blocks across 931 windows. Both estimator status fields were `ok` in those rows. The source metadata recorded four systems with one worker, four with two and seven with four. These workers process independent umbrella windows. The GPU backend accelerates the dense FFT correlations.
-
-The production records belong to 1.1.0 and 1.3.3. Version 1.4.0 retains the 1.3.3 dense-series implementation. Successful execution alone does not establish CPU and GPU numerical equivalence, kinetic convergence or agreement between the PACF and VACF estimators.
+The GPU backend accelerates dense FFT correlations. Workers process independent umbrella windows. The [recorded study commands](https://github.com/somdevpahari/PeMIA/blob/study-reproducibility-v1/docs/production_commands.md) document the original GPU runs. The CPU workflow does not establish CPU and GPU numerical equivalence. See [parallel execution](PARALLELISM.md) before selecting a backend.

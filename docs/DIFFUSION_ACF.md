@@ -33,9 +33,9 @@ is 999.998 ps. Output curves label the lag in ps.
 
 ## Position-ACF estimator
 
-For a positive cutoff in versions 1.3.3 and 1.4.0, stop at the first
+For a positive cutoff in PeMIA 1.4.0, stop at the first
 sampled lag k > 0 with C(k) <= cutoff * C(0). Include the trapezoid
-ending at k. Version 1.1.0 used a strict inequality. A cutoff of zero
+ending at k. A cutoff of zero
 integrates the entire supplied correlation. The last lag is
 (n_corr - 1) * dt, because the sample count includes zero lag.
 A tail warning tests the last supplied lag, even if integration stopped
@@ -149,7 +149,7 @@ For multiple windows, choose process and FFT-thread counts together and treat
 
 ## Recommended workflow
 
-1. `a1 diffusion ... --dry-run -v` and verify column, time span, inferred dt,
+1. `pemia diffusion ... --dry-run -v` and verify column, time span, inferred dt,
    selected range, units, and sample count.
 2. Run PACF alone first; inspect tail, cutoff endpoint, and cutoff sensitivity.
 3. Run VACF; inspect valid block count, roots, range, standard R², and failures.
@@ -157,5 +157,4 @@ For multiple windows, choose process and FFT-thread counts together and treat
    should not depend on one convenient cutoff.
 5. Use `python-legacy` only for regression, and report the selected mode.
 
-See `REAL_DATA_VALIDATION.md` for the supplied NPAT regression and
-`FAILURE_POLICY.md` for exit/status behavior.
+See the [archived NPAT regression](https://github.com/somdevpahari/PeMIA/blob/study-reproducibility-v1/docs/REAL_DATA_VALIDATION.md) and [exit status guide](FAILURE_POLICY.md).

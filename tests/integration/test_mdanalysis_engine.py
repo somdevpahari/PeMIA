@@ -5,13 +5,13 @@ import os
 import unittest
 from pathlib import Path
 import tempfile
-from a1_analysis.errors import GeometryError
+from pemia.errors import GeometryError
 
 import numpy as np
 
-from a1_analysis.engine import analyze_window, inspect_window
-from a1_analysis.models import AnalysisConfig, WindowSpec
-from a1_analysis.runner import run_windows
+from pemia.engine import analyze_window, inspect_window
+from pemia.models import AnalysisConfig, WindowSpec
+from pemia.runner import run_windows
 
 try:
     import MDAnalysis  # noqa: F401
@@ -78,11 +78,11 @@ class TestRealMDAnalysisEngine(unittest.TestCase):
         self.assertTrue(
             inspection["plugin_inspection"]["conformation"]["backbone_complete"])
 
-    @unittest.skipUnless(os.environ.get("A1_RUN_SLOW_INTEGRATION") == "1",
-                         "set A1_RUN_SLOW_INTEGRATION=1 for real spawn parity")
+    @unittest.skipUnless(os.environ.get("PEMIA_RUN_SLOW_INTEGRATION") == "1",
+                         "set PEMIA_RUN_SLOW_INTEGRATION=1 for real spawn parity")
     def test_serial_and_spawned_mdanalysis_are_identical(self):
         windows = [WindowSpec(TPR, self.test_xtc, f"w{index}") for index in range(2)]
-        logger = logging.getLogger("a1-integration")
+        logger = logging.getLogger("pemia-integration")
         logger.handlers.clear()
         logger.addHandler(logging.NullHandler())
         serial, serial_failures = run_windows(

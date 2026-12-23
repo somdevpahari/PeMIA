@@ -1,4 +1,4 @@
-name: PeMIA 1.4.0 and study versions
+name: PeMIA 1.4.0
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -15,5 +15,11 @@ jobs:
           cache-dependency-path: requirements-test.txt
       - run: python3 -m pip install -r requirements-test.txt
       - run: python3 -m pip install --no-deps .
-      - run: a1 --version
+      - name: Check the installed command and module
+        run: |
+          test "$(pemia --version)" = "pemia 1.4.0"
+          test "$(python3 -m pemia --version)" = "pemia 1.4.0"
+          python3 -m pip check
+      - name: Verify repository checksums
+        run: sha256sum --check --quiet SHA256SUMS
       - run: bash tools/test_all.sh --full

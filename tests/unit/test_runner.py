@@ -4,9 +4,9 @@ import unittest
 
 import numpy as np
 
-from a1_analysis.models import AnalysisConfig, WindowResult, WindowSpec
-from a1_analysis.progress import ProgressEvent
-from a1_analysis.runner import run_windows
+from pemia.models import AnalysisConfig, WindowResult, WindowSpec
+from pemia.progress import ProgressEvent
+from pemia.runner import run_windows
 
 
 def fake_worker(window, config, selected, progress_sink=None, verbose=False):

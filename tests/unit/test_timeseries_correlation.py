@@ -4,8 +4,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-from a1_analysis.errors import DependencyError, EstimatorError
-from a1_analysis.timeseries.correlation import (
+from pemia.errors import DependencyError, EstimatorError
+from pemia.timeseries.correlation import (
     autocorrelation,
     autocorrelation_direct,
     autocorrelation_fft_chunked,

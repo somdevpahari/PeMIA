@@ -1,24 +1,23 @@
-"""Generate release-specific CLI and file indexes from source. Run once per version in a fresh Python process."""
-import ast,sys,argparse,inspect,subprocess
+"""Generate the PeMIA command and file references from this checkout."""
+import ast
+import sys
+import argparse
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]
-v=sys.argv[1]
-if v not in ('1.4.0','1.3.3','1.1.0'):
-    raise SystemExit("Use 1.4.0, 1.3.3 or 1.1.0")
-base=ROOT if v=='1.4.0' else ROOT/'production'/v
-link='..' if v=='1.4.0' else f'../production/{v}'
-sys.path.insert(0,str(base/'src'))
-from a1_analysis.cli import build_parser
-p=build_parser()
-from a1_analysis import __version__
-if v != __version__:
-    raise RuntimeError('Incorrect package imported')
+base = ROOT = Path(__file__).resolve().parents[1]
+link = '..'
+sys.path.insert(0, str(base/'src'))
+from pemia.cli import build_parser
+from pemia import __version__ as v
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("version", nargs="?", default=v, choices=[v])
+parser.parse_args()
+p = build_parser()
 cmds=next(a.choices for a in p._actions if isinstance(a,argparse._SubParsersAction))
 def clean(t):
     return ' '.join(str(t).split()).replace('|','&#124;')
 lines=[f'# Command reference for {v}', '',
-       'Generated from the release parser. Defaults apply to the parser before validation and profile-specific conversions. See the [current tutorial](tutorial.md) and [study guide](workflow.md). The recorded production options are in [production.json](production.json).','',
-       'Use `python -m a1_analysis` from the matching source environment. The installed `a1` entry point calls the same parser.','',
+       'Generated from the release parser. Defaults apply to the parser before validation and profile-specific conversions. See the [current tutorial](tutorial.md) and [workflow](workflow.md).','',
+       'Use `python -m pemia` from the matching source environment. The installed `pemia` entry point calls the same parser.','',
        '```text',p.format_help().rstrip(),'```','']
 for name,c in cmds.items():
     lines.extend(['## '+name,'','```text',c.format_help().rstrip(),'```','','| Option | Type or action | Parser default | Accepted choices |','|---|---|---|---|'])
@@ -30,13 +29,11 @@ for name,c in cmds.items():
     lines.append('')
 (ROOT/'docs'/f'cli-{v}.md').write_text('\n'.join(lines)+'\n')
 out=[f'# File reference for {v}','','Each link opens the corresponding file. Function names are taken directly from its Python syntax tree. The test index follows the source index.','']
-for group in ['src','tests','tools','legacy','docs','examples','.']:
-    if v=='1.4.0' and group not in ('src','tests','tools','legacy'):
-        continue
+for group in ['src', 'tests', 'tools', 'standalone', 'selection', 'examples', '.']:
     out+=['## '+('Entry points and packaging' if group=='.' else group),'','| File | Responsibility | Public entry points or test cases |','|---|---|---|']
     paths=base.glob('*') if group=='.' else (base/group).rglob('*')
     for path in sorted(paths):
-        if v=='1.4.0' and (group not in ('src','tests','tools','legacy') or path.suffix not in ('.py','.json')):
+        if path.suffix not in ('.py', '.json', '.sh', '.toml', '.args') or path.name == 'local_roots.json':
             continue
         if not path.is_file() or path.suffix in ('.pyc','.pyo'): continue
         rel=path.relative_to(base).as_posix()
@@ -48,8 +45,8 @@ for group in ['src','tests','tools','legacy','docs','examples','.']:
                     names.append(f.name)
             if group=='tests' or path.name.startswith('test_'):
                 names=[f.name.removeprefix('test_') for f in ast.walk(t) if isinstance(f,ast.FunctionDef) and f.name.startswith('test_')]
-        elif path.suffix=='.md':
-            doc=path.read_text().splitlines()[0].strip('# ')
+        elif path.suffix=='.sh':
+            doc='Run the PeMIA test suites'
         elif path.suffix=='.toml':
             doc='Build metadata, dependencies, CLI entry point'
         elif path.suffix=='.json':

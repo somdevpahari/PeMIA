@@ -1,6 +1,6 @@
 # Adding an analysis feature
 
-1. Create one module under `src/a1_analysis/plugins/`.
+1. Create one module under `src/pemia/plugins/`.
 2. Implement `name`, `prepare(resources)`, `sample(frame)`, and `finalize()`.
 3. Add an `AnalysisDefinition` and dependencies in `registry.py`.
 4. Instantiate it in `plugins/__init__.py`.

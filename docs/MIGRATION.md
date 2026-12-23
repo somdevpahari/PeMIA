@@ -2,19 +2,18 @@
 
 ## Exact reproduction
 
-Use the unchanged files in `legacy/` when exact legacy filenames and formatting
-are required. Their original tests remain beside them.
+Use the [study tag](study.md) for the original scripts, filenames and formatting. The renamed [test helpers](../tests/reference) support numerical comparisons.
 
 ## New engine with the old flag profile
 
 ```bash
-a1 desolvation \
-  -l windows.txt -o A1_des \
+pemia desolvation \
+  -l windows.txt -o pemia_des \
   --peptide "resname LYS ARG TRP DIPH BIF" \
   --stride 1 --nblocks 5
 
-a1 xi \
-  -l windows.txt -o A1_xi \
+pemia xi \
+  -l windows.txt -o pemia_xi \
   --peptide "resname LYS ARG TRP DIPH BIF" \
   --stride 1 --bulk-min 4.7 --neutralize counterions
 ```
@@ -25,8 +24,8 @@ schema.
 ## Preferred combined command
 
 ```bash
-a1 run \
-  -l windows.txt -o A1_combined \
+pemia run \
+  -l windows.txt -o pemia_combined \
   --peptide "resname LYS ARG TRP DIPH BIF" \
   -b 60 -e 100 --stride 1 --nblocks 5 \
   --analyses all --workers 4
@@ -79,14 +78,14 @@ temperature: supply both mass and temperature explicitly.
 ## `compute_perm_profiles_v3.py` migration
 
 The archived script's free-energy XVG and per-window `averages.txt` inputs map
-to the native PMF and A1 tables:
+to the native PMF and PeMIA tables:
 
 ```bash
-a1 permeability \
+pemia permeability \
   --pmf profile.xvg --pmf-bootstrap bsProfs.xvg \
-  --windows A1_windows.tsv \
-  --diffusion-blocks A1_diffusion_blocks.tsv \
-  --metadata A1_metadata.json \
+  --windows pemia_windows.tsv \
+  --diffusion-blocks pemia_diffusion_blocks.tsv \
+  --metadata pemia_metadata.json \
   -o permeability --path symmetric-full --estimators pacf
 ```
 

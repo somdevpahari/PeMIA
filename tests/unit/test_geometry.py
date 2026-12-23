@@ -3,8 +3,8 @@ import unittest
 
 import numpy as np
 
-from a1_analysis.errors import GeometryError
-from a1_analysis.geometry import (
+from pemia.errors import GeometryError
+from pemia.geometry import (
     cylindrical_bin_volume,
     dihedral,
     guarded_reaction_coordinate,

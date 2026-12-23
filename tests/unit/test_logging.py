@@ -6,10 +6,10 @@ import tempfile
 import time
 import unittest
 
-from a1_analysis.logging_utils import configure_logging
-from a1_analysis.models import WindowResult, WindowSpec
-from a1_analysis.progress import ProgressEvent, ProgressReporter
-from a1_analysis.runner import _log_result_diagnostics
+from pemia.logging_utils import configure_logging
+from pemia.models import WindowResult, WindowSpec
+from pemia.progress import ProgressEvent, ProgressReporter
+from pemia.runner import _log_result_diagnostics
 
 
 class TestLogging(unittest.TestCase):

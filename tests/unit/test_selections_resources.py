@@ -2,9 +2,9 @@ import unittest
 
 import numpy as np
 
-from a1_analysis.models import AnalysisConfig, WindowSpec
-from a1_analysis.plugins.base import WindowResources
-from a1_analysis.selections import polar_acceptors, polar_donor_pairs
+from pemia.models import AnalysisConfig, WindowSpec
+from pemia.plugins.base import WindowResources
+from pemia.selections import polar_acceptors, polar_donor_pairs
 
 
 class FakeAtom:

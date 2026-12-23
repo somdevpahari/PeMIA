@@ -1,7 +1,7 @@
-# Run as: a1 @examples/run_all.args
+# Run as: pemia @examples/run_all.args
 run
 -l windows_ltx-315_pope_popg.txt
--o A1_ltx-315_pope_popg
+-o pemia_ltx-315_pope_popg
 --peptide "resname LYS ARG TRP DIPH BIF"
 -b 60
 -e 100

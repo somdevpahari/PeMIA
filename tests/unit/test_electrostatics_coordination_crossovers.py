@@ -3,9 +3,9 @@ import unittest
 
 import numpy as np
 
-from a1_analysis.coordination import classify_coordination
-from a1_analysis.crossovers import crossover_points
-from a1_analysis.electrostatics import (
+from pemia.coordination import classify_coordination
+from pemia.crossovers import crossover_points
+from pemia.electrostatics import (
     KCAL_PER_VOLT_PER_CHARGE,
     POISSON_V,
     charge_weighted_coupling,

@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from a1_analysis.statistics import (
+from pemia.statistics import (
     contiguous_blocks,
     count_valid_blocks,
     demixing_ratio_of_mean_mole_fractions,

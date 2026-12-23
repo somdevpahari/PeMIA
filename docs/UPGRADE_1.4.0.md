@@ -7,11 +7,11 @@ From the project root, use a dedicated environment containing the runtime depend
 ```bash
 conda activate mda
 python -m pip install --force-reinstall --no-deps \
-  ./dist/a1_analysis_suite-1.4.0-py3-none-any.whl
-a1 --version
+  ./dist/pemia-1.4.0-py3-none-any.whl
+pemia --version
 ```
 
-The version command must print `a1 1.4.0`. `--no-deps` keeps the existing
+The version command must print `pemia 1.4.0`. `--no-deps` keeps the existing
 NumPy, SciPy, Matplotlib, MDAnalysis, and optional CuPy versions unchanged.
 
 ## Run from existing PMF and diffusion outputs
@@ -20,13 +20,13 @@ This command performs post-processing only. It does not open trajectories,
 recompute ACFs, use a GPU, or alter the input files.
 
 ```bash
-a1 permeability \
+pemia permeability \
   --pmf profile_cumulative_40_SYSTEM.xvg \
   --pmf-bootstrap bsProfs_cumulative_40_SYSTEM.xvg \
   --pmf-histogram histo_cumulative_40_SYSTEM.xvg \
-  --windows a1_SYSTEM_windows.tsv \
-  --diffusion-blocks a1_SYSTEM_diffusion_blocks.tsv \
-  --metadata a1_SYSTEM_metadata.json \
+  --windows pemia_SYSTEM_windows.tsv \
+  --diffusion-blocks pemia_SYSTEM_diffusion_blocks.tsv \
+  --metadata pemia_SYSTEM_metadata.json \
   -o permeability_SYSTEM \
   --path symmetric-full \
   --estimators both \

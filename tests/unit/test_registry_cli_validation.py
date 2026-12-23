@@ -6,11 +6,11 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from a1_analysis.cli import _config_from_args, _workers, build_parser
-from a1_analysis.errors import ConfigurationError
-from a1_analysis.models import AnalysisConfig
-from a1_analysis.registry import resolve_analyses
-from a1_analysis.validation import requires_proximal_validation, validate_config
+from pemia.cli import _config_from_args, _workers, build_parser
+from pemia.errors import ConfigurationError
+from pemia.models import AnalysisConfig
+from pemia.registry import resolve_analyses
+from pemia.validation import requires_proximal_validation, validate_config
 
 
 BASE = ["-l", "windows.txt", "-o", "out", "--peptide", "resname LYS ARG"]

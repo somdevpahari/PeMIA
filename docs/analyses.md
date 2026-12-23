@@ -1,18 +1,18 @@
 # Running the analysis on a new system
 
-Start with [the two-window tutorial](tutorial.md). The examples below use generic input names. Replace every selection and path with values verified for your own topology. Historical settings are kept in the [study command record](production_commands.md).
+Start with [the two-window tutorial](tutorial.md). The examples below use generic input names. Replace every selection and path with values verified for your own topology. Historical settings are kept in the [study command record](study.md).
 
 ## Choose the command and files
 
 | Command | Input | When to use it |
 |---|---|---|
-| `a1 list-analyses` | None | See the registry, aliases and dependencies. |
-| `a1 run` | A trajectory list and, for joint analysis, a matched pullx list | Use the combined interface with explicit selections. |
-| `a1 desolvation` | A trajectory list | Reproduce the older desolvation flag profile. Some distance flags use Å. |
-| `a1 xi` | A trajectory list | Reproduce the older xi profile and its polar hydrogen defaults. |
-| `a1 diffusion` | A pullx list | Recalculate one or both diffusion estimators without reading an XTC. |
-| `a1 acf-diagnostics` | A window table, dense series and region choices | Inspect correlation functions, integral convergence and cutoff behavior. |
-| `a1 permeability` | A PMF and window table, with optional matched bootstrap, diffusion blocks and histograms | Diagnose resistance and kinetic sensitivity. |
+| `pemia list-analyses` | None | See the registry, aliases and dependencies. |
+| `pemia run` | A trajectory list and, for joint analysis, a matched pullx list | Use the combined interface with explicit selections. |
+| `pemia desolvation` | A trajectory list | Reproduce the older desolvation flag profile. Some distance flags use Å. |
+| `pemia xi` | A trajectory list | Reproduce the older xi profile and its polar hydrogen defaults. |
+| `pemia diffusion` | A pullx list | Recalculate one or both diffusion estimators without reading an XTC. |
+| `pemia acf-diagnostics` | A window table, dense series and region choices | Inspect correlation functions, integral convergence and cutoff behavior. |
+| `pemia permeability` | A PMF and window table, with optional matched bootstrap, diffusion blocks and histograms | Diagnose resistance and kinetic sensitivity. |
 
 See [all arguments and defaults](cli-1.4.0.md), [historical units](CLI.md), [output names](OUTPUTS.md) and [the complete numerical conventions](SCIENTIFIC_CONTRACTS.md).
 
@@ -40,11 +40,11 @@ These sample options target a re-zeroed 0 to 40 ns series with 2 fs pull output.
 
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MPLBACKEND=Agg
-a1 run -l windows.txt -o inspect \
+pemia run -l windows.txt -o inspect \
     --peptide 'resname LYS ARG TRP DIPH BIF' --membrane 'resname POPC CHL1' \
     --analyses all -b 0 -e 40 --nblocks 4 --dry-run -v
 
-a1 run -l windows.txt --pullx-list pullx.txt -o panel \
+pemia run -l windows.txt --pullx-list pullx.txt -o panel \
     --peptide 'resname LYS ARG TRP DIPH BIF' --membrane 'resname POPC CHL1' \
     --analyses everything -b 0 -e 40 --stride 1 --nblocks 4 \
     --sample-dt-fs 2 --max-lag-ps 2000 --pacf-cutoff 0.01 \
@@ -74,14 +74,14 @@ Start with `panel_metadata.json` and `panel_run.log`. Inspect failures, exact co
 
 | Registry selection | Implementation | Example output or check |
 |---|---|---|
-| `desolvation` | [Hydration and local planes](../src/a1_analysis/plugins/desolvation.py) | Compare `desolv_core_fixed_mean` and `deform_thickPP_mean` with the local profile validity counts. |
-| `hbonds-water` and `hbonds` | [Triplet sampling](../src/a1_analysis/plugins/hbonds.py) | Water total equals donation plus acceptance. Phosphate and carbonyl hydrogen bonds can overlap the lipid family. |
-| `coordination` | [Contact classification](../src/a1_analysis/coordination.py) | Check that the classified state fractions for each residue sum to one. Bidentate Arg requires two N and two O on the same phosphate. |
-| `electrostatics` | [Environmental profiles](../src/a1_analysis/plugins/electrostatics.py) | Inspect reference region, neutralization, raw versus symmetrized potential and the charge-weighted and point-charge estimates. |
-| `ions` | [Ion sampling](../src/a1_analysis/plugins/ions.py) | Inspect absolute near and far densities alongside ratios. Near-zero reference counts can dominate ratios. |
-| `demixing` | [Lipid fractions](../src/a1_analysis/plugins/demixing.py) | Compare proximal and combined regions. Confirm one reference per lipid and valid denominators. |
-| `conformation` | [Backbone angles](../src/a1_analysis/plugins/conformation.py) | Confirm complete N, CA and C atoms. The alpha-basin fraction measures a specified dihedral region. |
-| `diffusion-pacf` and `diffusion-vacf` | [Time-series package](../src/a1_analysis/timeseries) | Check each block status, fit range, cutoff lag and correlation tail. Report sensitivity to estimator choice. |
+| `desolvation` | [Hydration and local planes](../src/pemia/plugins/desolvation.py) | Compare `desolv_core_fixed_mean` and `deform_thickPP_mean` with the local profile validity counts. |
+| `hbonds-water` and `hbonds` | [Triplet sampling](../src/pemia/plugins/hbonds.py) | Water total equals donation plus acceptance. Phosphate and carbonyl hydrogen bonds can overlap the lipid family. |
+| `coordination` | [Contact classification](../src/pemia/coordination.py) | Check that the classified state fractions for each residue sum to one. Bidentate Arg requires two N and two O on the same phosphate. |
+| `electrostatics` | [Environmental profiles](../src/pemia/plugins/electrostatics.py) | Inspect reference region, neutralization, raw versus symmetrized potential and the charge-weighted and point-charge estimates. |
+| `ions` | [Ion sampling](../src/pemia/plugins/ions.py) | Inspect absolute near and far densities alongside ratios. Near-zero reference counts can dominate ratios. |
+| `demixing` | [Lipid fractions](../src/pemia/plugins/demixing.py) | Compare proximal and combined regions. Confirm one reference per lipid and valid denominators. |
+| `conformation` | [Backbone angles](../src/pemia/plugins/conformation.py) | Confirm complete N, CA and C atoms. The alpha-basin fraction measures a specified dihedral region. |
+| `diffusion-pacf` and `diffusion-vacf` | [Time-series package](../src/pemia/timeseries) | Check each block status, fit range, cutoff lag and correlation tail. Report sensitivity to estimator choice. |
 
 `desolvation` resolves its water hydrogen-bond dependency automatically. `all` covers trajectory features. `everything` adds both dense estimators. Read the [method and citation guide](methods.md) before interpreting derived estimates.
 
@@ -95,4 +95,4 @@ Start with `panel_metadata.json` and `panel_run.log`. Inspect failures, exact co
 - **Unexpectedly large coordinate difference.** Check the group order, projection sign, centering and cadence before diagnosing a broken trajectory.
 - **Interrupted calculation.** Use `--resume` with compatible checkpoints. Review any recorded failures. `--keep-going` permits other windows to finish. A partial table still requires a completeness check.
 
-[All options](cli-1.4.0.md) · [CPU and GPU scheduling](PARALLELISM.md) · [Study-specific run notes](workflow.md)
+[All options](cli-1.4.0.md) · [CPU and GPU scheduling](PARALLELISM.md) · [Workflow and input conventions](workflow.md)

@@ -2,7 +2,7 @@
 
 This tutorial uses only local test data. It creates two artificial umbrella labels, uses both sampling frequencies and writes normal PeMIA output files. Start at the root of the source archive in a Bash shell. Existing folders and final results are protected against accidental replacement.
 
-## 1. Install one version
+## 1. Install PeMIA
 
 The tested CPU setup uses Python 3.12. To run the tests and work on source, install the reference environment.
 
@@ -11,14 +11,14 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-test.txt
 python -m pip install --no-deps -e .
-python -c 'import a1_analysis as a; print(a.__version__, a.__file__)'
-a1 --version
-a1 run --help
+python -c 'import pemia as a; print(a.__version__, a.__file__)'
+pemia --version
+pemia run --help
 ```
 
-For a normal installation, `python -m pip install .` resolves the runtime requirements. Alternatively, install the bundled wheel from the extracted project root in a clean environment with `python -m pip install dist/a1_analysis_suite-1.4.0-py3-none-any.whl`. The wheel provides the CLI and package. The examples, review documents, companion tools, tests and source archives are in the source bundle. You can also run `python a1.py --version` from the source root with all runtime dependencies installed.
+For a normal installation, `python -m pip install .` resolves the runtime requirements. Alternatively, install the bundled wheel from the extracted project root in a clean environment with `python -m pip install dist/pemia-1.4.0-py3-none-any.whl`. The wheel provides the CLI and package. The examples, review documents, companion tools, tests and reference tables are in the source bundle. You can also run `python run_pemia.py --version` from the source root with all runtime dependencies installed.
 
-The command `a1` is equivalent to `python -m a1_analysis`. If their versions disagree, check `command -v a1` and `python -c 'import a1_analysis; print(a1_analysis.__file__)'`. Unset any historical `PYTHONPATH` in the current shell before the tutorial.
+The command `pemia` is equivalent to `python -m pemia`. If their versions disagree, check `command -v pemia` and `python -c 'import pemia; print(pemia.__file__)'`. Unset any historical `PYTHONPATH` in the current shell before the tutorial.
 
 ## 2. Generate the inputs
 
@@ -48,10 +48,10 @@ The dense position fluctuation follows a seeded autoregressive process. The spar
 First check the first window, then run both. The output prefix is distinct for each command. The time arguments are omitted so the entire artificial interval is read.
 
 ```bash
-a1 run -l windows.txt -o inspect --peptide 'segid PEP' \
+pemia run -l windows.txt -o inspect --peptide 'segid PEP' \
     --analyses all --nblocks 2 --workers 1 --dry-run
 
-a1 run -l windows.txt --pullx-list pullx.txt -o trial \
+pemia run -l windows.txt --pullx-list pullx.txt -o trial \
     --peptide 'segid PEP' --analyses everything --nblocks 2 \
     --max-lag-ps 1 --pacf-cutoff 0.01 --workers 1
 
@@ -94,15 +94,15 @@ PY
 ## 5. Try a smaller calculation
 
 ```bash
-a1 run -l windows.txt -o contacts --peptide 'segid PEP' \
+pemia run -l windows.txt -o contacts --peptide 'segid PEP' \
     --analyses hbonds,coordination --nblocks 2 --workers 1
-a1 diffusion -l pullx.txt -o dense --estimators both \
+pemia diffusion -l pullx.txt -o dense --estimators both \
     --nblocks 2 --max-lag-ps 1 --pacf-cutoff 0.01 --workers 1
 cd "$PEMIA"
 python tools/test_demo.py -v
 ```
 
-The last command regenerates the inputs in a temporary directory and compares three versions in distinct interpreters. It also reconstructs the electrostatic potential independently from the exported charge density. The demo provides two labels and no WHAM profiles. For the separate ACF and permeability commands, see [ACF diagnostics](ACF_DIAGNOSTICS.md), [permeability](PERMEABILITY.md) and their unit and CLI fixtures in [the file index](files-1.4.0.md).
+The last command regenerates the inputs in a temporary directory and compares one-worker and two-worker runs of the same package. It also reconstructs the electrostatic potential independently from the exported charge density. The demo provides two labels and no WHAM profiles. For the separate ACF and permeability commands, see [ACF diagnostics](ACF_DIAGNOSTICS.md), [permeability](PERMEABILITY.md) and their unit and CLI fixtures in [the file index](files-1.4.0.md).
 
 ## Move to original data
 

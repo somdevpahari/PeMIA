@@ -47,7 +47,7 @@ hydrogen-bond and coordination plugins consume it.
 | `timeseries/integration.py` | PACF cutoff integration and conversion |
 | `timeseries/fitting.py` | Corrected and compatibility D(s) extrapolation |
 | `timeseries/estimator.py` | Blocks, partial status, diagnostics, aggregation |
-| `permeability/readers.py` | WHAM datasets, A1 tables, saved cutoff profiles |
+| `permeability/readers.py` | WHAM datasets, PeMIA tables, saved cutoff profiles |
 | `permeability/core.py` | Sign/zero/grid policy and log-space ISD integral |
 | `permeability/uncertainty.py` | Whole-profile Cartesian uncertainty ensemble |
 | `permeability/workflow.py` | Input resolution, estimator QC, orchestration |

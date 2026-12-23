@@ -4,15 +4,15 @@
 
 | Command | Purpose |
 |---|---|
-| `a1 run` | New combined or selected-feature workflow |
-| `a1 desolvation` | Rev2-compatible flag/default profile |
-| `a1 xi` | Xi-rev6-compatible flag/default profile |
-| `a1 diffusion` | Dense pull-coordinate PACF and/or VACF diffusion |
-| `a1 permeability` | PMF + saved diffusion resistance/permeability post-processing |
-| `a1 acf-diagnostics` | Core/surface/solvent position-ACF plots and tables |
-| `a1 list-analyses` | Feature names, descriptions, dependencies, aliases |
+| `pemia run` | New combined or selected-feature workflow |
+| `pemia desolvation` | Rev2-compatible flag/default profile |
+| `pemia xi` | Xi-rev6-compatible flag/default profile |
+| `pemia diffusion` | Dense pull-coordinate PACF and/or VACF diffusion |
+| `pemia permeability` | PMF + saved diffusion resistance/permeability post-processing |
+| `pemia acf-diagnostics` | Core/surface/solvent position-ACF plots and tables |
+| `pemia list-analyses` | Feature names, descriptions, dependencies, aliases |
 
-Use `a1 <command> --help` for the authoritative complete flag list.
+Use `pemia <command> --help` for the authoritative complete flag list.
 
 ## Feature selection
 
@@ -101,7 +101,7 @@ scientific options and invalidate checkpoints. Harmonic override uses
 
 ## Representative ACF controls
 
-`a1 acf-diagnostics` reads an A1 `_windows.tsv` table and only the three pullx
+`pemia acf-diagnostics` reads a PeMIA `_windows.tsv` table and only the three pullx
 files nearest the requested core, surface, and solvent xi values. The key
 controls are:
 
@@ -121,7 +121,7 @@ controls are:
 - `--plot-points`, `--plot-formats`, `--plots/--no-plots`: exported plot data
   density and PNG/PDF/SVG figures;
 - the same input validation and correlation backend flags used by
-  `a1 diffusion`, including GPU selection and bounded-memory FFT controls.
+  `pemia diffusion`, including GPU selection and bounded-memory FFT controls.
 
 The command runs three windows sequentially. `--fft-workers` controls CPU FFT
 threads; there is intentionally no independent-window `--workers` flag because
@@ -131,11 +131,11 @@ not valid uncertainty replicates.
 
 ## Permeability post-processing controls
 
-`a1 permeability` is independent of the trajectory commands and accepts their
+`pemia permeability` is independent of the trajectory commands and accepts their
 saved outputs. Its required scientific choice is `--path half|symmetric-full|full`.
 Important controls are:
 
-- `--pmf`, `--windows`: required WHAM and A1 inputs;
+- `--pmf`, `--windows`: required WHAM and PeMIA inputs;
 - `--pmf-bootstrap`, `--diffusion-blocks`, `--metadata`: correlated
   uncertainty and provenance inputs;
 - `--pmf-histogram`: matching `gmx wham -hist` output required for a

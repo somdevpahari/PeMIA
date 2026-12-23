@@ -4,9 +4,9 @@ from pathlib import Path
 
 import numpy as np
 
-from a1_analysis.errors import SeriesFormatError
-from a1_analysis.timeseries.xvg import inspect_xvg, read_xvg
-from a1_analysis.timeseries.readers import read_series
+from pemia.errors import SeriesFormatError
+from pemia.timeseries.xvg import inspect_xvg, read_xvg
+from pemia.timeseries.readers import read_series
 
 
 def write_xvg(path: Path, rows, extra=""):

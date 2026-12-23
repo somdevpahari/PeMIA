@@ -38,7 +38,7 @@ def create(r,a,reader):
         xvg_excerpt(xvg,d/'pullx.xvg')
         (d/'trajectory.txt').write_text('sample.tpr sample.xtc w001\n')
         (d/'pullx.txt').write_text('pullx.xvg w001\n')
-        meta=dict(system=r['system'],window='w001',role='I/O and smoke tests only',version=r['version'],
+        meta=dict(system=r['system'],window='w001',role='I/O and smoke tests only',study_tag='study-reproducibility-v1',
                   n_atoms=int(r['natoms']),frames=8,nsamples=35001,
                   files={p.name:c.digest(p) for p in d.iterdir()})
         (d/'fixture.json').write_text(json.dumps(meta,indent=2)+'\n')

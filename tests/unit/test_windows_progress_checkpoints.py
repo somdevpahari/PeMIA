@@ -6,16 +6,16 @@ import unittest
 
 import numpy as np
 
-from a1_analysis.checkpoints import (
+from pemia.checkpoints import (
     analysis_fingerprint,
     checkpoint_path,
     load_checkpoint,
     save_checkpoint,
 )
-from a1_analysis.errors import ConfigurationError
-from a1_analysis.models import AnalysisConfig, WindowResult, WindowSpec
-from a1_analysis.progress import ProgressEvent, ProgressReporter, format_duration
-from a1_analysis.windows import frame_slice_indices, read_window_list
+from pemia.errors import ConfigurationError
+from pemia.models import AnalysisConfig, WindowResult, WindowSpec
+from pemia.progress import ProgressEvent, ProgressReporter, format_duration
+from pemia.windows import frame_slice_indices, read_window_list
 
 
 class FakeTrajectory:

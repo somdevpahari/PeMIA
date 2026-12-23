@@ -7,13 +7,13 @@ from pathlib import Path
 
 import numpy as np
 
-from a1_analysis.cli import _config_from_args, build_parser, main
-from a1_analysis.engine import analyze_window, inspect_window
-from a1_analysis.errors import ConfigurationError
-from a1_analysis.models import AnalysisConfig, WindowSpec
-from a1_analysis.registry import resolve_analyses, split_analysis_stages
-from a1_analysis.validation import validate_config
-from a1_analysis.windows import attach_pullx_list, read_series_window_list
+from pemia.cli import _config_from_args, build_parser, main
+from pemia.engine import analyze_window, inspect_window
+from pemia.errors import ConfigurationError
+from pemia.models import AnalysisConfig, WindowSpec
+from pemia.registry import resolve_analyses, split_analysis_stages
+from pemia.validation import validate_config
+from pemia.windows import attach_pullx_list, read_series_window_list
 
 
 def make_pullx(path: Path, count=4000):

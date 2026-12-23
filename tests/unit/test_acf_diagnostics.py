@@ -8,23 +8,23 @@ import unittest
 
 import numpy as np
 
-from a1_analysis.acf_diagnostics.calculation import diagnostic_indices
-from a1_analysis.acf_diagnostics.selection import (
+from pemia.acf_diagnostics.calculation import diagnostic_indices
+from pemia.acf_diagnostics.selection import (
     RepresentativeWindow,
     WindowCandidate,
     select_representatives,
 )
-from a1_analysis.acf_diagnostics.plotting import (
+from pemia.acf_diagnostics.plotting import (
     _focused_lag_limit_ps,
     acf_lag_limit_ps,
     _region_title,
 )
-from a1_analysis.acf_diagnostics.types import (
+from pemia.acf_diagnostics.types import (
     BlockDiagnostic,
     DecimatedCurve,
     RegionDiagnostic,
 )
-from a1_analysis.cli import main
+from pemia.cli import main
 
 
 def make_pullx(path: Path, center: float, seed: int, count: int = 6000) -> None:

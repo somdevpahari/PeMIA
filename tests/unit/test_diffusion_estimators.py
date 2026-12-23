@@ -3,24 +3,24 @@ from unittest.mock import patch
 
 import numpy as np
 
-from a1_analysis.errors import EstimatorError
-from a1_analysis.models import AnalysisConfig
-from a1_analysis.timeseries.estimator import (
+from pemia.errors import EstimatorError
+from pemia.models import AnalysisConfig
+from pemia.timeseries.estimator import (
     CM2_S_TO_NM2_NS,
     _estimate_one,
     analyze_diffusion_series,
     block_slices,
 )
-from a1_analysis.timeseries.fitting import (
+from pemia.timeseries.fitting import (
     DsFitConfig,
     _corrected_bracket,
     fit_ds_intercept,
 )
-from a1_analysis.timeseries.integration import (
+from pemia.timeseries.integration import (
     integrate_until_cutoff,
     pacf_diffusion_cm2_s,
 )
-from a1_analysis.timeseries.types import SampledSeries
+from pemia.timeseries.types import SampledSeries
 
 
 def ou_process(n=20000, dt_fs=2.0):
@@ -151,14 +151,14 @@ class TestBlockWorkflow(unittest.TestCase):
     def test_estimator_failure_is_partial_by_default_and_strict_on_request(self):
         source = sampled(ou_process(8000))
         config = self.config(analyses=("diffusion-pacf", "diffusion-vacf"))
-        with patch("a1_analysis.timeseries.estimator.fit_ds_intercept",
+        with patch("pemia.timeseries.estimator.fit_ds_intercept",
                    side_effect=EstimatorError("synthetic fit failure")):
             output = analyze_diffusion_series(
                 source, ("diffusion-pacf", "diffusion-vacf"), config)
         self.assertEqual(output.diagnostics["diffusion_status"], "partial")
         self.assertTrue(np.all(np.isnan(output.blocks["diffusion_vacf_cm2_s"])))
         config.require_all_estimators = True
-        with patch("a1_analysis.timeseries.estimator.fit_ds_intercept",
+        with patch("pemia.timeseries.estimator.fit_ds_intercept",
                    side_effect=EstimatorError("synthetic fit failure")), \
                 self.assertRaisesRegex(EstimatorError, "block 0 vacf"):
             analyze_diffusion_series(

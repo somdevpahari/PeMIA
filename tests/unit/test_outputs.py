@@ -7,9 +7,9 @@ import unittest
 
 import numpy as np
 
-from a1_analysis.electrostatics import KCAL_PER_VOLT_PER_CHARGE
-from a1_analysis.models import AnalysisConfig, WindowResult
-from a1_analysis.outputs import (
+from pemia.electrostatics import KCAL_PER_VOLT_PER_CHARGE
+from pemia.models import AnalysisConfig, WindowResult
+from pemia.outputs import (
     bulk_reference,
     electrostatic_columns,
     numeric_text,
@@ -110,7 +110,7 @@ class TestWriters(unittest.TestCase):
                                 nblocks=2, crossover_lo=-1,
                                 crossover_hi=2, crossover_nsigma=0)
         with tempfile.TemporaryDirectory() as directory:
-            prefix = str(Path(directory) / "a1")
+            prefix = str(Path(directory) / "pemia")
             paths = write_outputs(prefix, records, config,
                                   ("hbonds", "electrostatics", "ions"),
                                   ["run"], [], 1)

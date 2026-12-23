@@ -14,7 +14,7 @@ use `--fft-workers N`; avoid oversubscription by keeping approximately
 The suite deliberately does not split one window among processes in version
 1. Block estimates, local validity, accumulated grids, and dynamic selections
 would require an additional ordered reduction layer. Window-level scaling is
-already abundant for the 53–75 windows per A1 system.
+already abundant for the 53–75 windows per PeMIA system.
 
 ## Choosing workers
 
@@ -43,7 +43,7 @@ window processes to avoid oversubscription, for example:
 
 ```bash
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-  a1 run @system.args --workers 4
+  pemia run @system.args --workers 4
 ```
 
 ## Progress

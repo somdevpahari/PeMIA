@@ -1,6 +1,6 @@
 # PeMIA | Representative umbrella structures
 
-This tool selects complete, unmodified simulation frames from the final 40 ns of the A1 study. It does no pulling, dynamics, kinetic estimation or WHAM. The frame is representative of peptide backbone geometry within its own restrained window. Lipid, water and ion coordinates travel with the peptide in that frame. Their distributions need separate analysis.
+This tool selects complete, unmodified simulation frames from the final 40 ns of the PeMIA study. It does no pulling, dynamics, kinetic estimation or WHAM. The frame is representative of peptide backbone geometry within its own restrained window. Lipid, water and ion coordinates travel with the peptide in that frame. Their distributions need separate analysis.
 
 ## 1. Prepare a compute session
 
@@ -17,6 +17,8 @@ export PY="$(command -v python3)"
 The archived versions are Python 3.10.21, NumPy 1.26.4 and MDAnalysis 2.9.0. If the executable moved, activate the original `mda` environment and use `export PY="$(command -v python3)"`. The script requires Python 3.10 or newer. Confirm the binary XTC test runs without skipping in this environment. The example PDB contains the 27 backbone atoms from the final frame of BIP8 POPC:CHOL w001. Unit tests also use synthetic motions. These tests cannot validate the cluster's actual input files.
 
 ## 2. Resolve the two storage volumes
+
+The [original study snapshot](https://github.com/somdevpahari/PeMIA/tree/study-reproducibility-v1/selection) contains the full provenance tables. This checkout retains the order, paths and physical metadata needed by the companion tool. Use the original snapshot to resume jobs started there because each report records the complete input row.
 
 The 931-row [manifest](windows.csv) joins the trajectory metadata to the WHAM working directories. All labels and nominal positions were checked against the WHAM pair lists. The manifest contains 753 TPR/XTC pairs on `home_1` and 178 on `home_2`. Across five systems, 111 entries use separate `tail40_base_shard_rev3_2_0` directories. A recursive search or alphabetical sorting would risk a mismatch. The local environment variable overrides point to the directory ending in `PMF_DATA`. Set both to the mounted locations in your own environment.
 
@@ -88,13 +90,13 @@ Review the most diffuse windows in the index and any very small clusters. Large 
 
 ## 6. Optional small inputs for PeMIA tests
 
-The production suite uses a finer pull-coordinate trace that the clustering script does not need. To prepare small **private** fixtures from the two production versions, run the following once.
+The production suite uses a finer pull-coordinate trace that the clustering script does not need. To prepare small **private** fixtures from two example systems, run the following once.
 
 ~~~bash
 "$PY" make_fixtures.py --out "$HOME/PeMIA_fixtures"
 ~~~
 
-This copies each matching TPR, the first eight consecutive XTC records (0 through 70 ps) and 35,001 synchronized native pullx samples at 2 fs for `ltx315_pope_popg/w001` and `bip8_popc_chol/w001`. It writes relative input lists and checksums. Use `--system bip8_popc_chol` to select just that fixture. A fresh target is required for each newly extracted system. See the companion repository guide to test these files. A short trace is an I/O test, with no kinetic or sampling interpretation.
+This copies each matching TPR, the first eight consecutive XTC records (0 through 70 ps) and 35,001 synchronized native pullx samples at 2 fs for `ltx315_pope_popg/w001` and `bip8_popc_chol/w001`. It writes relative input lists and checksums. Use `--system bip8_popc_chol` to select just that fixture. A fresh target is required for each newly extracted system. See [the fixture check](../docs/study.md) to test these files. A short trace is an I/O test, with no kinetic or sampling interpretation.
 
 ## 7. Data release
 
