@@ -1,0 +1,21 @@
+name: Preserve the original study revision
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tag-study.yml']
+permissions: {}
+jobs:
+  tag-study:
+    if: github.repository == 'somdevpahari/PeMIA' && github.event.before == 'ddc20137bfd4e5a8036ab22f36e27390d1ef0902'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Create the study tag once at the exact pre-rename commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST repos/somdevpahari/PeMIA/git/refs \
+            -f ref=refs/tags/study-reproducibility-v1 \
+            -f sha=ddc20137bfd4e5a8036ab22f36e27390d1ef0902 --jq '.ref, .object.sha'
