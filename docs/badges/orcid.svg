@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="24" viewBox="0 0 76 24" role="img" aria-label="ORCID">
+  <title>ORCID</title>
+  <rect width="76" height="24" rx="4" fill="#416D22"/>
+  <circle cx="15" cy="12" r="7" fill="#fff"/>
+  <circle cx="12" cy="9" r=".85" fill="#416D22"/>
+  <path d="M12 11v4m2.5-6h1.1a3 3 0 0 1 0 6h-1.1z" stroke="#416D22" stroke-width="1.25" fill="none"/>
+  <text x="48" y="16.3" fill="#fff" font-size="12" font-family="DejaVu Sans, Verdana, sans-serif" text-anchor="middle">ORCID</text>
+</svg>

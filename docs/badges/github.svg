@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="24" viewBox="0 0 80 24" role="img" aria-label="GitHub">
+  <title>GitHub</title>
+  <rect width="80" height="24" rx="4" fill="#24292F"/>
+  <path d="m11.5 8.5-4 3.5 4 3.5m7-7 4 3.5-4 3.5M16.5 6.5l-3 11" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" fill="none"/>
+  <text x="50" y="16.3" fill="#fff" font-size="12" font-family="DejaVu Sans, Verdana, sans-serif" text-anchor="middle">GitHub</text>
+</svg>

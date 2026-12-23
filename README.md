@@ -1,6 +1,13 @@
 # PeMIA | Peptide Membrane Interaction Analysis
 
-**Version 1.4.0** · [Somdev Pahari](https://github.com/somdevpahari) · [MIT license](LICENSE) · Python 3.10+
+**Version 1.4.0** · [MIT license](LICENSE) · Python 3.10+
+
+Developed by **[Somdev Pahari](https://github.com/somdevpahari)**<br>
+Department of Chemistry, Sungkyunkwan University, South Korea
+
+[![ORCID](docs/badges/orcid.svg)](https://orcid.org/0000-0001-5878-247X)
+[![Google Scholar](docs/badges/google-scholar.svg)](https://scholar.google.com/citations?user=Ze49mlwAAAAJ&hl=en)
+[![GitHub](docs/badges/github.svg)](https://github.com/somdevpahari)
 
 PeMIA measures how peptide hydration, hydrogen bonds, lipid contacts and membrane geometry change with insertion depth. It reads each selected trajectory frame once and joins structural measurements to optional diffusion estimates by umbrella window label.
 

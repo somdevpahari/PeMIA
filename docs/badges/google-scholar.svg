@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="129" height="24" viewBox="0 0 129 24" role="img" aria-label="Google Scholar">
+  <title>Google Scholar</title>
+  <rect width="129" height="24" rx="4" fill="#205BA9"/>
+  <path d="m6 10 9-4 9 4-9 4zM10 13l5 2.3 5-2.3v3.5c-3 2-7 2-10 0z" fill="#fff"/>
+  <path d="M23 10v6" stroke="#fff" stroke-width="1.2"/>
+  <text x="74.5" y="16.3" fill="#fff" font-size="12" font-family="DejaVu Sans, Verdana, sans-serif" text-anchor="middle">Google Scholar</text>
+</svg>

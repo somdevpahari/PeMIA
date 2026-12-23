@@ -8,4 +8,5 @@ message: "If you use PeMIA in your research, please cite the software and identi
 authors:
   - family-names: "Pahari"
     given-names: "Somdev"
+    orcid: "https://orcid.org/0000-0001-5878-247X"
 abstract: "PeMIA measures peptide interactions with lipid membranes across restrained depths using molecular dynamics trajectories and optional dense pull-coordinate series."
