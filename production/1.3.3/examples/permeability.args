@@ -1,0 +1,15 @@
+permeability
+--pmf profile_cumulative_40_ltx_pope_popg.xvg
+--pmf-bootstrap bsProfs_cumulative_40_ltx_pope_popg.xvg
+--windows a1_ltx-315_pope_popg_windows.tsv
+--diffusion-blocks a1_ltx-315_pope_popg_diffusion_blocks.tsv
+--metadata a1_ltx-315_pope_popg_metadata.json
+-o permeability_ltx-315_pope_popg
+--path symmetric-full
+--estimators both
+--pmf-x-sign auto
+--pmf-zero bulk
+--bulk-min 4.7
+--interpolation log-linear
+--qc-policy warn
+--plot-formats png,pdf

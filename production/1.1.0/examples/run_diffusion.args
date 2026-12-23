@@ -1,0 +1,15 @@
+# Run with: a1 @examples/run_diffusion.args
+diffusion
+-l examples/pullx_windows.example.txt
+-o diffusion
+-b 60
+-e 100
+--nblocks 4
+--estimators both
+--max-lag-ps 1000
+--pacf-cutoff 0.01
+--diffusion-mode corrected
+--backend cpu
+--workers 2
+--fft-workers 2
+--memory-limit-mib 2048

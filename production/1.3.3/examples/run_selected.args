@@ -1,0 +1,11 @@
+# Desolvation, all H-bond families, and ARG/LYS coordination only.
+run
+-l windows_ltx-315_pope_popg.txt
+-o A1_selected_ltx-315_pope_popg
+--peptide "resname LYS ARG TRP DIPH BIF"
+-b 60
+-e 100
+--stride 1
+--analyses desolvation,hbonds,coordination
+--workers 4
+

@@ -1,0 +1,21 @@
+permeability
+--pmf profile_cumulative_40_SYSTEM.xvg
+--pmf-bootstrap bsProfs_cumulative_40_SYSTEM.xvg
+--pmf-histogram histo_cumulative_40_SYSTEM.xvg
+--windows a1_SYSTEM_windows.tsv
+--diffusion-blocks a1_SYSTEM_diffusion_blocks.tsv
+--metadata a1_SYSTEM_metadata.json
+-o permeability_SYSTEM
+--path symmetric-full
+--estimators both
+--pmf-x-sign auto
+--pmf-zero bulk
+--bulk-min 4.7
+--interpolation log-linear
+--coverage-policy support-clamp
+--max-support-extension-nm 0.12
+--min-histogram-relative-count 0.01
+--min-histogram-contributors 1
+--qc-policy warn
+--plot-formats png,pdf
+-v

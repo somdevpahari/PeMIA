@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+type: software
+title: "PeMIA"
+version: "1.4.0"
+license: MIT
+repository-code: "https://github.com/somdevpahari/PeMIA"
+message: "If you use PeMIA in your research, please cite the software and identify the A1 Analysis Suite version used for each system."
+authors:
+  - family-names: "Pahari"
+    given-names: "Somdev"
+abstract: "PeMIA is a collection of Python tools for studying peptide interactions with lipid membranes across restrained depths. The primary release is 1.4.0. Versions 1.1.0 and 1.3.3 reproduce the original study workflows."

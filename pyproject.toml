@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "a1-analysis-suite"
+version = "1.4.0"
+authors = [{name = "Somdev Pahari"}]
+description = "PeMIA: peptide and membrane analysis of umbrella trajectories and dense pull-coordinate time series"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.23",
+  "MDAnalysis>=2.0",
+  "scipy>=1.10",
+  "matplotlib>=3.6",
+]
+
+[project.urls]
+Repository = "https://github.com/somdevpahari/PeMIA"
+Documentation = "https://github.com/somdevpahari/PeMIA/blob/main/README.md"
+
+[project.optional-dependencies]
+test = ["pytest>=7", "MDAnalysisTests>=2.0"]
+
+[project.scripts]
+a1 = "a1_analysis.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests/unit", "tests/integration"]

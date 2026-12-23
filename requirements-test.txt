@@ -1,0 +1,7 @@
+# Reference CPU test environment for Python 3.12
+numpy==2.3.5
+scipy==1.17.0
+MDAnalysis==2.9.0
+MDAnalysisTests==2.9.0
+matplotlib==3.10.8
+pytest==9.2.0

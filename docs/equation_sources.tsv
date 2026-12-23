@@ -1,0 +1,22 @@
+Equation	Basis or source (local reference numbers)	Implementation or independent check
+Article 1	Study-defined grid landmark, WHAM refs 46,47	reproduce.py, supplement.py
+S1	Harmonic umbrella, SI 25. Frame-specific centers follow run settings	Table S1f and pull-coord1-start
+S2	Unbiased histogram to PMF, SI 26,29,30	GROMACS WHAM upstream, wham.npz contains outputs
+S3	Histogram version of overlap coefficient, SI 31	Recorded overlap diagnostics only
+S4	Empirical variance and independent contrast, SI 26,32,33	reproduce.py, check_tables.py
+S5	Study intervals, Boltzmann weighting related to SI 34	check_tables.py, interval_sensitivity.csv
+S6	Fixed-block SEM, SI 37	statistics.py, validate_profiles.py
+S7	PeMIA method-of-moments bulk variance	outputs.py bulk_reference
+S8	First-order uncertainty propagation, SI 33	For independent state and reference
+S9	Study-specific local slab count	geometry.py and plugins/desolvation.py, validate_profiles.py
+S10, S11	Geometric identities defined in this study	reproduce.py, planes.csv
+S12	PeMIA hydrogen-bond criteria, MDAnalysis SI 35,36	hydrogen_bonds.py and plugins/hbonds.py
+S13, S14	PeMIA side-chain and dihedral occupancy, structural assignment distinction SI 38	coordination.py, geometry.py and plugins/conformation.py
+S15, S16	Study-specific mole fraction and areal density ratios	statistics.py, plugins/demixing.py and plugins/ions.py
+S17	Within-membrane centering and Pearson correlation	reproduce.py
+S18	Planar Poisson theory SI 39, discrete recurrence from PeMIA	electrostatics.py, supplement.py
+S19, S20, S21	PeMIA charge representations and reference conventions	plugins/electrostatics.py, outputs.py, supplement.py
+S22	Centered differences and finite covariance	timeseries/correlation.py
+S23	Restrained position covariance method SI 40,41	timeseries/integration.py, validate_profiles.py
+S24, S25	Generalized Langevin approach SI 41, PeMIA finite sum and linear fit	timeseries/fitting.py, validate_profiles.py checks intercept conversion
+S26	Solubility-diffusion framework SI 42,43	Interpretation only. No permeability ranking computed

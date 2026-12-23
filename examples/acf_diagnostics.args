@@ -1,0 +1,19 @@
+acf-diagnostics
+--windows a1_ltx-315_pope_popg_windows.tsv
+--pmf profile_cumulative_40_ltx_pope_popg.xvg
+--path-root /path/to/ltx-315_pope_popg
+-o acf_ltx-315_pope_popg
+-b 0
+-e 40
+--nblocks 4
+--core-window w001
+--full-max-lag-ps 5000
+--block-max-lag-ps 2000
+--pacf-cutoff 0.01
+--backend gpu
+--gpu-device 0
+--fft-workers 1
+--memory-limit-mib 2048
+--plot-points 2500
+--plot-formats png,pdf
+-v

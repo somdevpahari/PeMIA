@@ -1,0 +1,38 @@
+{
+  "dataset": "LTX-315 / POPE / POPG, current 0-40 ns A1 output",
+  "validated_utc_date": "2026-09-19",
+  "inputs": {
+    "pmf_file": "profile_cumulative_40_ltx_pope_popg.xvg",
+    "pmf_sha256": "baac297d6cdf78d3d96e53c52cc7c5c1fa3ff13c16d908bca2afa805c7893250",
+    "windows_file": "a1_ltx-315_pope_popg_windows.tsv",
+    "windows_sha256": "9ca82c247b38f715d19ed88ec78be28eef046aeb1aac3a71e26a3473bafb4c5e"
+  },
+  "pmf_sign_applied": "negate",
+  "selection_override": {
+    "core_window": "w001",
+    "reason": "w000 is a guard window"
+  },
+  "surface_target_nm": 2.0375,
+  "surface_target_source": "PMF global minimum",
+  "representatives": [
+    {
+      "label": "w001",
+      "measured_xi_nm": 0.09562029380227666,
+      "region": "core",
+      "target_xi_nm": 0.0
+    },
+    {
+      "label": "w029",
+      "measured_xi_nm": 2.030602521766657,
+      "region": "surface",
+      "target_xi_nm": 2.0375
+    },
+    {
+      "label": "w068",
+      "measured_xi_nm": 4.999377030008417,
+      "region": "solvent",
+      "target_xi_nm": 5.0
+    }
+  ],
+  "scope": "Representative selection with an exact core-label override; surface and solvent remain target-selected."
+}

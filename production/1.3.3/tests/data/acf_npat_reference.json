@@ -1,0 +1,46 @@
+{
+  "description": "Supplied DOPC_AH 0% dist_0.0 NPAT pullx historical regression",
+  "begin_ns": 60.0,
+  "end_ns": 100.0,
+  "nblocks": 4,
+  "sample_dt_fs": 2.0,
+  "max_lag_ps": 1000.0,
+  "pacf_cutoff": 0.01,
+  "mode": "python-legacy",
+  "blocks": [
+    {
+      "range_ns": [60.0, 70.0],
+      "pacf_D_cm2_s": 2.998351274496757e-7,
+      "pacf_endpoint_ps": 279.634,
+      "vacf_status": "ok",
+      "vacf_D_cm2_s": 1.5230889935286344e-6
+    },
+    {
+      "range_ns": [70.0, 80.0],
+      "pacf_D_cm2_s": 2.1491587095288864e-7,
+      "pacf_endpoint_ps": 374.936,
+      "vacf_status": "failed",
+      "vacf_D_cm2_s": null
+    },
+    {
+      "range_ns": [80.0, 90.0],
+      "pacf_D_cm2_s": 1.423996313700745e-7,
+      "pacf_endpoint_ps": 787.758,
+      "vacf_status": "ok",
+      "vacf_D_cm2_s": 1.5342947890371893e-6
+    },
+    {
+      "range_ns": [90.0, 100.0],
+      "pacf_D_cm2_s": 3.2885908369478333e-7,
+      "pacf_endpoint_ps": 273.314,
+      "vacf_status": "failed",
+      "vacf_D_cm2_s": null
+    }
+  ],
+  "aggregate": {
+    "pacf_mean_cm2_s": 2.4650242836685554e-7,
+    "pacf_sem_cm2_s": 4.2290757875372496e-8,
+    "vacf_finite_mean_cm2_s": 1.5286918912829118e-6,
+    "vacf_valid_blocks": 2
+  }
+}
