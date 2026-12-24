@@ -33,7 +33,10 @@ for group in ['src', 'tests', 'tools', 'standalone', 'selection', 'examples', '.
     out+=['## '+('Entry points and packaging' if group=='.' else group),'','| File | Responsibility | Public entry points or test cases |','|---|---|---|']
     paths=base.glob('*') if group=='.' else (base/group).rglob('*')
     for path in sorted(paths):
-        if path.suffix not in ('.py', '.json', '.sh', '.toml', '.args') or path.name == 'local_roots.json':
+        is_list = group == 'examples' and path.name.endswith('.example.txt')
+        if not is_list and path.suffix not in ('.py', '.json', '.sh', '.toml', '.args'):
+            continue
+        if path.name == 'local_roots.json':
             continue
         if not path.is_file() or path.suffix in ('.pyc','.pyo'): continue
         rel=path.relative_to(base).as_posix()
@@ -52,7 +55,7 @@ for group in ['src', 'tests', 'tools', 'standalone', 'selection', 'examples', '.
         elif path.suffix=='.json':
             doc='Regression targets for an independent reference series'
         else:
-            doc='Example command arguments or file list'
+            doc='Paired input list template' if is_list else 'Command template for external data'
         if not doc:
             doc=('Regression checks for '+path.stem.removeprefix('test_').replace('_',' ') if path.stem.startswith('test_') else 'Package initialization or entry point')
         out.append(f'| [{rel}]({link}/{rel}) | '+clean(doc)+' | '+', '.join('`'+clean(f)+'`' for f in names)+' |')

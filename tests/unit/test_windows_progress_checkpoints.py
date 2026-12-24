@@ -1,3 +1,4 @@
+import csv
 import io
 import logging
 from pathlib import Path
@@ -15,7 +16,7 @@ from pemia.checkpoints import (
 from pemia.errors import ConfigurationError
 from pemia.models import AnalysisConfig, WindowResult, WindowSpec
 from pemia.progress import ProgressEvent, ProgressReporter, format_duration
-from pemia.windows import frame_slice_indices, read_window_list
+from pemia.windows import attach_pullx_list, frame_slice_indices, read_window_list
 
 
 class FakeTrajectory:
@@ -31,6 +32,23 @@ class FakeTrajectory:
 
 
 class TestWindows(unittest.TestCase):
+    def test_example_lists_join_by_study_label(self):
+        root = Path(__file__).resolve().parents[2]
+        examples = root / "examples"
+        windows = read_window_list(examples / "windows.example.txt")
+        paired = attach_pullx_list(windows, examples / "pullx_windows.example.txt")
+        self.assertEqual([w.label for w in paired], ["w001", "w002"])
+        with (root / "selection/windows.csv").open(encoding="utf-8", newline="") as handle:
+            study = {r["window"]: r for r in csv.DictReader(handle)
+                     if r["system"] == "bip8_popc_chol"}
+        self.assertEqual(study["w001"]["state"], "core")
+        for w in paired:
+            with self.subTest(label=w.label):
+                row = study[w.label]
+                for attr, key in (("topology", "tpr"), ("trajectory", "xtc"), ("pullx", "pullx")):
+                    relative_path = Path(row[key]).relative_to("P_LTX-R2R6-BIP8_POPC_CHOL")
+                    self.assertEqual(getattr(w, attr), relative_path.as_posix())
+
     def test_list_comments_labels_and_generated_labels(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "windows.txt"

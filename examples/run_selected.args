@@ -1,11 +1,11 @@
+# Template for your own files with times reset to 0 to 40 ns. Check names, times and settings.
 # Desolvation, all H-bond families, and ARG/LYS coordination only.
 run
--l windows_ltx-315_pope_popg.txt
+-l windows.txt
 -o pemia_selected_ltx-315_pope_popg
 --peptide "resname LYS ARG TRP DIPH BIF"
--b 60
--e 100
+-b 0
+-e 40
 --stride 1
 --analyses desolvation,hbonds,coordination
 --workers 4
-

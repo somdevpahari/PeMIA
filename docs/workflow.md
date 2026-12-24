@@ -2,6 +2,8 @@
 
 Install PeMIA from the [repository root](../README.md). For the original study software and its command lines, open the [tagged snapshot](study.md).
 
+For a first run without simulation files, use the [synthetic tutorial](tutorial.md). The [paired input lists and command templates](../examples/README.md) illustrate how to use external data.
+
 ## Match input lists
 
 Run `export PEMIA="$PWD"` from the repository root before changing into your input directory. Keep the output prefix unique to the protocol.

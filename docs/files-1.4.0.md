@@ -91,7 +91,7 @@ Each link opens the corresponding file. Function names are taken directly from i
 | [tests/unit/test_statistics.py](../tests/unit/test_statistics.py) | Regression checks for statistics | `contiguous_blocks_keep_remainder`, `invalid_block_count`, `nan_does_not_move_boundaries`, `all_nan_block_withholds_strict_sem`, `block_value_floor`, `summary_uses_finite_mean`, `finite_helpers`, `ratio_of_means_avoids_jensen_bias`, `zero_denominator_frame_is_retained`, `whole_zero_block_is_invalid`, `all_nonfinite_contract_has_three_values`, `length_mismatch`, `two_frame_audit_probe`, `uniform_composition_is_one`, `species_absence_is_zero_not_dropped`, `zero_total_annulus_is_rejected`, `negative_and_nonfinite_counts_are_rejected` |
 | [tests/unit/test_timeseries_correlation.py](../tests/unit/test_timeseries_correlation.py) | Regression checks for timeseries correlation | `full_and_chunked_fft_match_direct_for_every_lag`, `legacy_power_two_path_matches_historical_expression_exactly`, `direct_cost_guard_prevents_accidental_quadratic_run`, `explicit_chunk_and_auto_backend_provenance`, `memory_budget_automatically_selects_a_working_chunk`, `gpu_failure_is_explicit_or_opt_in_fallback`, `legacy_mode_never_silently_switches_to_chunked_rounding`, `centering_and_central_velocity_contract` |
 | [tests/unit/test_timeseries_xvg.py](../tests/unit/test_timeseries_xvg.py) | Regression checks for timeseries xvg | `scientific_notation_metadata_and_inclusive_slice`, `time_column_cannot_be_mistaken_for_coordinate`, `timestep_override_is_an_assertion`, `nonuniform_and_duplicate_timestamps_are_rejected`, `strict_malformed_row_and_audited_nonstrict_skip`, `coordinate_jump_guard_is_actionable`, `empty_range_and_memory_budget_fail_before_analysis`, `requested_end_beyond_file_is_not_silently_truncated`, `general_accepts_scientific_notation_and_explicit_units`, `charmm_and_namd_legacy_layouts_are_retained` |
-| [tests/unit/test_windows_progress_checkpoints.py](../tests/unit/test_windows_progress_checkpoints.py) | Regression checks for windows progress checkpoints | `list_comments_labels_and_generated_labels`, `malformed_line_reports_line`, `duplicate_labels_rejected`, `filename_sanitization_collisions_are_rejected`, `frame_slice_is_inclusive`, `nonmonotonic_time_rejected`, `duration_format`, `noninteractive_message_has_rate_and_eta`, `done_window_is_counted`, `dense_phase_uses_sample_rate_units`, `runtime_options_do_not_change_fingerprint`, `scientific_option_changes_fingerprint`, `round_trip_and_stale_config`, `safe_label`, `pullx_file_signature_invalidates_dense_checkpoint` |
+| [tests/unit/test_windows_progress_checkpoints.py](../tests/unit/test_windows_progress_checkpoints.py) | Regression checks for windows progress checkpoints | `example_lists_join_by_study_label`, `list_comments_labels_and_generated_labels`, `malformed_line_reports_line`, `duplicate_labels_rejected`, `filename_sanitization_collisions_are_rejected`, `frame_slice_is_inclusive`, `nonmonotonic_time_rejected`, `duration_format`, `noninteractive_message_has_rate_and_eta`, `done_window_is_counted`, `dense_phase_uses_sample_rate_units`, `runtime_options_do_not_change_fingerprint`, `scientific_option_changes_fingerprint`, `round_trip_and_stale_config`, `safe_label`, `pullx_file_signature_invalidates_dense_checkpoint` |
 
 ## tools
 
@@ -125,13 +125,15 @@ Each link opens the corresponding file. Function names are taken directly from i
 
 | File | Responsibility | Public entry points or test cases |
 |---|---|---|
-| [examples/acf_diagnostics.args](../examples/acf_diagnostics.args) | Example command arguments or file list |  |
+| [examples/acf_diagnostics.args](../examples/acf_diagnostics.args) | Command template for external data |  |
 | [examples/make_demo.py](../examples/make_demo.py) | Create a small artificial test system. All coordinates and charges are invented. | `topology`, `make_demo` |
-| [examples/permeability.args](../examples/permeability.args) | Example command arguments or file list |  |
-| [examples/permeability_support_clamp.args](../examples/permeability_support_clamp.args) | Example command arguments or file list |  |
-| [examples/run_all.args](../examples/run_all.args) | Example command arguments or file list |  |
-| [examples/run_diffusion.args](../examples/run_diffusion.args) | Example command arguments or file list |  |
-| [examples/run_selected.args](../examples/run_selected.args) | Example command arguments or file list |  |
+| [examples/permeability.args](../examples/permeability.args) | Command template for external data |  |
+| [examples/permeability_support_clamp.args](../examples/permeability_support_clamp.args) | Command template for external data |  |
+| [examples/pullx_windows.example.txt](../examples/pullx_windows.example.txt) | Paired input list template |  |
+| [examples/run_all.args](../examples/run_all.args) | Command template for external data |  |
+| [examples/run_diffusion.args](../examples/run_diffusion.args) | Command template for external data |  |
+| [examples/run_selected.args](../examples/run_selected.args) | Command template for external data |  |
+| [examples/windows.example.txt](../examples/windows.example.txt) | Paired input list template |  |
 
 ## Entry points and packaging
 

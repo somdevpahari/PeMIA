@@ -20,7 +20,8 @@ dependencies = [
 
 [project.urls]
 Repository = "https://github.com/somdevpahari/PeMIA"
-Documentation = "https://github.com/somdevpahari/PeMIA/blob/main/README.md"
+Documentation = "https://github.com/somdevpahari/PeMIA/blob/v1.4.0/README.md"
+Issues = "https://github.com/somdevpahari/PeMIA/issues"
 
 [project.optional-dependencies]
 test = ["pytest>=7", "MDAnalysisTests>=2.0"]

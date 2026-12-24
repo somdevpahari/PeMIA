@@ -1,3 +1,4 @@
+# Template for external analysis outputs. Replace paths and check the settings before running.
 permeability
 --pmf profile_cumulative_40_ltx_pope_popg.xvg
 --pmf-bootstrap bsProfs_cumulative_40_ltx_pope_popg.xvg

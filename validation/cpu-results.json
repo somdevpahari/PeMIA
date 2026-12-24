@@ -1,7 +1,7 @@
 {
   "package": "PeMIA",
   "primary_version": "1.4.0",
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "platform": "Linux x86_64",
   "python": "3.12.16",
   "environment": {
@@ -18,11 +18,11 @@
   "releases": {
     "1.4.0": {
       "tests": {
-        "modular": 190,
+        "modular": 191,
         "reader": 3,
         "reference": 167
       },
-      "total_passed": 360,
+      "total_passed": 361,
       "source_tree_sha256": "4e4766f58f7874f418f4f6cb26cd6fea007615794f0334144c014d55f8c69ae1"
     }
   },
@@ -34,7 +34,7 @@
   "test_scope": "CPU only. Synthetic trajectories and standard reader fixtures. No original production trajectory replay, molecular dynamics, WHAM or GPU run.",
   "wheel": {
     "path": "dist/pemia-1.4.0-py3-none-any.whl",
-    "sha256": "ec092482c23a2a4dd71acda0dec57bdba264dc9a0629c95f062e36247d4838da",
+    "sha256": "45d3f35c641ec12b2cee83e95e7ba0cc1e0e3f4f751f851cca83483d0bfd3f6b",
     "clean_environment_install": "passed",
     "dependency_check": "passed",
     "commands": [
@@ -46,7 +46,7 @@
       "diffusion --estimators both"
     ]
   },
-  "total_passed": 398,
+  "total_passed": 399,
   "rename_comparison": {
     "baseline_commit": "ddc20137bfd4e5a8036ab22f36e27390d1ef0902",
     "version": "1.4.0",

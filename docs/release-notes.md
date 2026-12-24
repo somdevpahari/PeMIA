@@ -1,6 +1,10 @@
 # Release notes for PeMIA 1.4.0
 
-**Status** · Private repository for PeMIA 1.4.0. Somdev Pahari is the software author. See the [MIT license](../LICENSE) and [citation metadata](../CITATION.cff).
+Somdev Pahari is the software author. The [v1.4.0 tag](https://github.com/somdevpahari/PeMIA/tree/v1.4.0) identifies the frozen software and wheel. See the [MIT license](../LICENSE) and [citation metadata](../CITATION.cff).
+
+## Start here
+
+Run the [self-contained demo](tutorial.md) first. The [input templates](../examples/README.md) require external files. The two lists now share the study labels `w001` and `w002` and use the same relative paths as the BIP8 POPC:CHOL manifest. The three run templates assume times reset to 0 to 40 ns. Change the bounds if your files use the original simulation times.
 
 ## What changes for users
 
@@ -19,7 +23,7 @@ An extended point carries an assumed diffusivity. Histogram counts support the s
 
 ## Reproducibility
 
-The [study snapshot](study.md) preserves the earlier package layouts and study results metadata. The 1.4.0 code on this branch uses the same scientific estimators as the pre-rename 1.4.0 package. The [test guide](testing.md) describes the scope of comparison. The [renamed manifest generator](../standalone/pemia_make_relaxation_manifest.py) defaults to `relaxation_manifest.txt` when no output name or tag is supplied. Pass `-o` to set an explicit path.
+The [study snapshot](study.md) preserves the earlier package layouts and study results metadata. The 1.4.0 code in this release uses the same scientific estimators as the pre-rename 1.4.0 package. The [test guide](testing.md) describes the scope of comparison. The [renamed manifest generator](../standalone/pemia_make_relaxation_manifest.py) defaults to `relaxation_manifest.txt` when no output name or tag is supplied. Pass `-o` to set an explicit path.
 
 ## What remains important
 

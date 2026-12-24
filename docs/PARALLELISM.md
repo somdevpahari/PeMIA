@@ -2,13 +2,14 @@
 
 ## Parallel unit
 
-Umbrella windows are independent and are the safest process-level unit. Each
-worker opens a fresh topology/trajectory and performs one frame pass containing
-all selected plugins. This avoids sharing non-pickleable readers and avoids
-reading the same trajectory separately for desolvation and xi-resolved work.
+PeMIA schedules umbrella windows as separate tasks. Each worker opens its own
+topology and trajectory, scans the timestamps and rewinds the trajectory.
+The selected structural plugins then share a single loop over the chosen
+frames. This scheduling choice makes no assumption about statistical
+independence between windows.
 
 Dense-series windows use the same process unit. Within a worker, SciPy FFT can
-use `--fft-workers N`; avoid oversubscription by keeping approximately
+use `--fft-workers N`. Limit CPU use by keeping approximately
 `workers × fft-workers <= allocated CPU cores`.
 
 The suite deliberately does not split one window among processes in version
@@ -18,11 +19,11 @@ already abundant for the 53–75 windows per PeMIA system.
 
 ## Choosing workers
 
-Begin with 2–4 workers. Monitor:
+Start with one worker and increase the count as your allocation permits. Monitor these resources.
 
-- resident memory per worker;
-- aggregate XTC read throughput;
-- storage latency;
+- resident memory per worker
+- aggregate XTC read throughput
+- storage latency
 - frames/s in the persistent log.
 
 Electrostatics streams charge density into one full-run sum and one sum per
@@ -38,13 +39,22 @@ numerical compatibility. GPU mode checks the configured limit and free device
 memory. Multiple GPU workers contend for one device unless jobs/devices are
 assigned deliberately.
 
-If NumPy/BLAS is itself multithreaded, cap its threads when using several
-window processes to avoid oversubscription, for example:
+For a multithreaded NumPy or BLAS build, cap threads when using several
+processes. The following command assumes a [configured argument file](../examples/README.md)
+in your working directory.
 
 ```bash
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-  pemia run @system.args --workers 4
+  pemia @run_all.args --workers 4
 ```
+
+## GPU correlations
+
+Use `--backend gpu --gpu-device 0` for dense FFT correlations on the first
+visible GPU with a compatible CUDA and CuPy installation. Start with one
+worker per device and check the recorded backend. The default `auto` path
+uses the CPU. Structural analyses still run on the CPU. The
+[release checks](testing.md) cover CPU execution.
 
 ## Progress
 

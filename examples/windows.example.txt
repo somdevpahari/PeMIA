@@ -1,4 +1,4 @@
-# topology trajectory optional_label
-dist_0.0/umbrella_0.0.tpr dist_0.0/umbrella_0.0_fix.xtc w000
-dist_0.1/umbrella_0.1.tpr dist_0.1/umbrella_0.1_fix.xtc w001
-
+# Template for BIP8 POPC:CHOL. Run from the system directory with your own files.
+# topology trajectory label
+dist_0.0/umbrella_0.0_wham.tpr dist_0.0/umbrella_0.0_last40ns_rezeroed_noPBC.xtc w001
+dist_0.1/umbrella_0.1_wham.tpr dist_0.1/umbrella_0.1_last40ns_rezeroed_noPBC.xtc w002

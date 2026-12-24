@@ -4,7 +4,7 @@ This tutorial uses only local test data. It creates two artificial umbrella labe
 
 ## 1. Install PeMIA
 
-The tested CPU setup uses Python 3.12. To run the tests and work on source, install the reference environment.
+Use Python 3.12 to reproduce the CPU tests. The pinned test dependencies require at least Python 3.11. To run the tests and work on source, install the reference environment.
 
 ```bash
 python3.12 -m venv .venv
@@ -42,6 +42,8 @@ The [generator](../examples/make_demo.py) constructs two short artificial trajec
 | `pullx.txt` | Pull-coordinate file and matching label | Dense input list |
 
 The dense position fluctuation follows a seeded autoregressive process. The sparse trajectory uses every 5,000th sample. The XVG stores a negative-z projection in nm. XTC quantization can introduce a small difference. The test checks the signed comparison at matched times to within 0.001 nm.
+
+**Check the sign before interpreting a discrepancy.** The field `trajectory_minus_pull_coordinate_nm` subtracts the raw means. In this example the structural depth is positive and the pull projection is negative, so the difference is about twice the depth. At matching timestamps, add these two signed coordinates to check agreement. For another system, first inspect the pull direction and group order.
 
 ## 3. Inspect and run
 
@@ -104,6 +106,10 @@ python tools/test_demo.py -v
 
 The last command regenerates the inputs in a temporary directory and compares one-worker and two-worker runs of the same package. It also reconstructs the electrostatic potential independently from the exported charge density. The demo provides two labels and no WHAM profiles. For the separate ACF and permeability commands, see [ACF diagnostics](ACF_DIAGNOSTICS.md), [permeability](PERMEABILITY.md) and their unit and CLI fixtures in [the file index](files-1.4.0.md).
 
-## Move to original data
+## Move to your own data
+
+The [command templates](../examples/README.md) require your files. Replace the example paths and selections, keep paired labels identical and check the time bounds against both inputs. Use the [workflow](workflow.md) for the first dry run.
+
+## Reproduce the original study
 
 Read [analysis inputs](analyses.md) before changing the selections. Follow [the study guide](study.md) to verify archived source identities and extract optional real TPR, XTC and pull-coordinate excerpts. The 931-window study requires the original inputs and the version associated with each system.

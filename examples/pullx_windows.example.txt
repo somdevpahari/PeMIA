@@ -1,3 +1,4 @@
-# Dense-series list: <pull-coordinate path> [label]
-/data/system/dist_0.0/umbrella_0.0_pullx.xvg dist_0.0
-/data/system/dist_0.1/umbrella_0.1_pullx.xvg dist_0.1
+# Template paired with windows.example.txt. Use the same time origin and labels.
+# pull-coordinate file label
+dist_0.0/umbrella_0.0_last40ns_rezeroed_pullx.xvg w001
+dist_0.1/umbrella_0.1_last40ns_rezeroed_pullx.xvg w002

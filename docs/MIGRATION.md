@@ -23,6 +23,8 @@ schema.
 
 ## Preferred combined command
 
+This example assumes original timestamps of 60 to 100 ns. Use `-b 0 -e 40` for a 40 ns trace with its time origin reset to zero. Confirm both time axes before combining trajectories and dense traces.
+
 ```bash
 pemia run \
   -l windows.txt -o pemia_combined \
