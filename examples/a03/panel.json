@@ -1,0 +1,37 @@
+{
+  "schema_version": "a03.1",
+  "segments": [
+    {
+      "system_id": "panel", "replica_id": "r01", "window_id": null, "segment_id": "s01",
+      "sampling_mode": "unbiased", "composition": "peptide_membrane",
+      "topology": "common.tpr", "trajectory": "free/r01.xtc", "mapping": "atoms.json",
+      "pullx": null, "time_unit": "ps", "time_origin_ps": 0, "length_unit": "nm",
+      "box_geometry": "orthorhombic", "continues_from": null,
+      "window_role": null, "target_nm": null, "restraint_center_nm": null, "pull_sign": null
+    },
+    {
+      "system_id": "panel", "replica_id": "r02", "window_id": null, "segment_id": "s01",
+      "sampling_mode": "unbiased", "composition": "peptide_membrane",
+      "topology": "common.tpr", "trajectory": "free/r02.xtc", "mapping": "atoms.json",
+      "pullx": null, "time_unit": "ns", "time_origin_ps": -1000, "length_unit": "angstrom",
+      "box_geometry": "orthorhombic", "continues_from": null,
+      "window_role": null, "target_nm": null, "restraint_center_nm": null, "pull_sign": null
+    },
+    {
+      "system_id": "panel", "replica_id": "r01", "window_id": "w001", "segment_id": "s01",
+      "sampling_mode": "umbrella", "composition": "peptide_membrane",
+      "topology": "common.tpr", "trajectory": "w001/run.xtc", "mapping": "atoms.json",
+      "pullx": "w001/pullx.xvg", "time_unit": "ps", "time_origin_ps": 0, "length_unit": "nm",
+      "box_geometry": "orthorhombic", "continues_from": null,
+      "window_role": "core", "target_nm": 0.0, "restraint_center_nm": 0.012, "pull_sign": -1
+    },
+    {
+      "system_id": "panel", "replica_id": "r01", "window_id": "w000", "segment_id": "s01",
+      "sampling_mode": "umbrella", "composition": "peptide_membrane",
+      "topology": "common.tpr", "trajectory": "w000/run.xtc", "mapping": "atoms.json",
+      "pullx": "w000/pullx.xvg", "time_unit": "ps", "time_origin_ps": 0, "length_unit": "nm",
+      "box_geometry": "orthorhombic", "continues_from": null,
+      "window_role": "guard", "target_nm": -0.1, "restraint_center_nm": -0.086, "pull_sign": -1
+    }
+  ]
+}

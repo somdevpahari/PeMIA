@@ -1,5 +1,17 @@
 # Verification and test guide
 
+## A03 contract checks
+
+The [exchange contract](a03-contract.md) adds a separate suite to the full CPU workflow. Run it by itself with the command below.
+
+```bash
+python -m unittest discover -s tests/contract -v
+```
+
+The 64 contract checks bring this branch to 571 public checks, including the 507 package and compatibility checks recorded below. The existing package validation record and wheel describe the unchanged runtime. The [panel](../examples/a03/panel.json) uses artificial paths and results. No molecular trajectory is needed for the exchange check.
+
+## Package checks
+
 The P01 through P05 changes add 108 synthetic regression cases to the
 399 checks on [v1.4.0](https://github.com/somdevpahari/PeMIA/tree/v1.4.0).
 The source fingerprint and bundled wheel digest identify this development build.

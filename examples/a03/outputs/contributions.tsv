@@ -1,0 +1,9 @@
+schema_version	system_id	replica_id	window_id	segment_id	frame_index	lipid_id	site	estimate_id	exposure_ps	exclusion
+a03.1	panel	r01	\N	s01	0	L01	sn1.C2.H2	m1	10	\N
+a03.1	panel	r01	\N	s01	1	L01	sn1.C2.H2	m1	10	\N
+a03.1	panel	r02	\N	s01	0	L01	sn1.C2.H2	m1	10	\N
+a03.1	panel	r02	\N	s01	1	L01	sn1.C2.H2	m1	0	no_normal
+a03.1	panel	r01	w001	s01	0	L01	sn1.C2.H2	m1	10	\N
+a03.1	panel	r01	w001	s01	1	L01	sn1.C2.H2	m1	10	\N
+a03.1	panel	r01	w000	s01	0	L01	sn1.C2.H2	m1	10	\N
+a03.1	panel	r01	w000	s01	1	L01	sn1.C2.H2	m1	10	\N

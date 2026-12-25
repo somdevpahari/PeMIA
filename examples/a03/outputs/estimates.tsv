@@ -1,0 +1,5 @@
+schema_version	system_id	replica_id	window_id	estimate_id	group_id	estimator	units	value	reason	uncertainty_method	accepted_exposure_ps	n_accepted	n_excluded
+a03.1	panel	r01	\N	m1	POPC.sn1.C2.H2	mean_order	1	-0.15	\N	none	20	2	0
+a03.1	panel	r02	\N	m1	POPC.sn1.C2.H2	mean_order	1	0	\N	none	10	1	1
+a03.1	panel	r01	w001	m1	POPC.sn1.C2.H2	mean_order	1	-0.20	\N	none	20	2	0
+a03.1	panel	r01	w000	m1	POPC.sn1.C2.H2	mean_order	1	-0.22	\N	none	20	2	0

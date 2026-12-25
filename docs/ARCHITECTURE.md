@@ -1,5 +1,7 @@
 # Architecture
 
+The [A03 exchange contract](a03-contract.md) describes the proposed segment and output keys. The checkout includes a standalone validator and a hand-written panel. The execution flow below describes the installed commands.
+
 ## Execution flow
 
 ```mermaid

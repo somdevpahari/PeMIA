@@ -12,5 +12,6 @@ python3 run_tests.py
 if [ "${1:-}" = "--full" ]; then
     python3 standalone/test_relaxation_rev2.py
     python3 tools/test_demo.py -v
+    python3 -m unittest discover -s tests/contract -v
 fi
 python3 -B selection/test_cluster.py

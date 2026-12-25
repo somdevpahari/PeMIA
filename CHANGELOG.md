@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A03** adds a [draft exchange contract](docs/a03-contract.md), [compatibility matrix](docs/a03-compatibility.tsv) and standalone checker for a synthetic panel with two replicas and two umbrella windows. The full CPU workflow runs the new contract checks. Installed commands, package sources and the bundled wheel are unchanged.
+
 - **P01** requires matching inputs for saved PACF sensitivity estimates. Point estimates and uncertainty draws use the same complete block profiles. Duplicate window and block keys now fail for primary PACF, sensitivity PACF and VACF runs.
 - **P02** adds `--nominal-core-label`, preserves the nearest-zero diagnostic and records paired block differences for each window.
 - **P03** checks radial bin edges on every accepted tail frame. The standalone relaxation summary retains legacy decisions and adds a per-bin support table. Read the summary by column name.
