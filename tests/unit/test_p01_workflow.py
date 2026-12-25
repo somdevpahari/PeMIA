@@ -55,6 +55,28 @@ class TestPACFSensitivityWorkflow(unittest.TestCase):
             "config": {"pacf_cutoff": 0.01, "sensitivity_cutoffs": [0.005]},
             "windows": windows}))
 
+    def _check_duplicate_primary(self, estimator, status):
+        # 00 and 0 are the same block. Neither a changed draw nor a failed
+        # row may replace, or coexist with, a successful row for this key.
+        with self.config.diffusion_blocks_path.open("a") as stream:
+            stream.write(f"a\t00\t{status}\t7e-6\t0.5\t1\t{status}\t9e-6\t0.99\n")
+        config = replace(self.config, estimators=(estimator,),
+                         pacf_sensitivity_cutoff=None, qc_policy="ignore")
+        with self.assertRaisesRegex(ConfigurationError, "duplicate.*'a'.*block 0"):
+            run_permeability(config)
+
+    def test_primary_pacf_duplicate_value(self):
+        self._check_duplicate_primary("pacf", "ok")
+
+    def test_primary_pacf_duplicate_failure(self):
+        self._check_duplicate_primary("pacf", "failed")
+
+    def test_primary_vacf_duplicate_value(self):
+        self._check_duplicate_primary("vacf", "ok")
+
+    def test_primary_vacf_duplicate_failure(self):
+        self._check_duplicate_primary("vacf", "failed")
+
     def test_t10_reject_pacf_cutoff_with_vacf_only(self):
         with self.assertRaisesRegex(ConfigurationError, "(?i)pacf"):
             run_permeability(replace(self.config, estimators=("vacf",)))

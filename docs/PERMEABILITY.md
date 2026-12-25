@@ -179,6 +179,14 @@ The summary separately reports the ensemble median, bounds, geometric mean,
 and log10 values. Because permeability can be highly skewed, the median and
 log10 interval are normally more informative than an arithmetic mean.
 
+### Block identity
+
+Every participating window label and integer block ID must identify a single
+row, for both PACF and VACF. For example, block IDs `0` and `00` denote
+the same block. A duplicate stops the run even if one row failed or the
+QC policy is `ignore`. Correct the source table before calculating
+permeability. The same block ID can occur in different windows.
+
 ## Reusing saved cutoff sensitivities
 
 The default saved PACF grid is 0.02, 0.01, 0.005, 0.001 and 0. The explicit

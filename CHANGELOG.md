@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **P01** requires matching inputs for saved PACF sensitivity estimates. Point estimates and uncertainty draws use the same complete block profiles. Duplicate window and block keys now fail for primary PACF, sensitivity PACF and VACF runs.
+- **P02** adds `--nominal-core-label`, preserves the nearest-zero diagnostic and records paired block differences for each window.
+- **P03** checks radial bin edges on every accepted tail frame. The standalone relaxation summary retains legacy decisions and adds a per-bin support table. Read the summary by column name.
+- **P04** neutralizes the actual mean density on the occupied bins of each interval for optional jellium calculations. Counterion removal remains the default.
+- **P05** preserves summary-only Python output and adds a [wheel comparison and migration guide](docs/p05-compatibility.md). The wheel keeps the base version string. Use the [validation record](validation/cpu-results.json) to distinguish it from the frozen v1.4.0 release.
+
 ## 1.4.0
 
 - Unified the package, command and Python import under `pemia`. The source launcher is `run_pemia.py`.

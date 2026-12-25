@@ -1,6 +1,6 @@
 # Compatibility review for P01 through P05
 
-The cumulative branch includes the earlier fixes. Its bundled wheel still
+The cumulative build includes P01 through P05. Its bundled wheel still
 reports the base package version `1.4.0`. Use the [validation record](../validation/cpu-results.json)
 and the branch commit to distinguish this unreleased build. Install in a
 fresh environment. A same-version installation may otherwise stay in place.
@@ -25,6 +25,13 @@ Source changes invalidate older analysis checkpoints. Select a new output
 prefix and keep the original results. Changing the nominal label alone on
 the same build leaves the physics fingerprint unchanged. Existing trajectory
 and PMF inputs need no conversion.
+
+The final review also checked primary PACF and VACF tables containing
+two rows for the same window and integer block ID. Earlier versions
+could replace a draw or list an ID as both retained and excluded. The
+reader now rejects duplicate keys before filtering on success status.
+Four synthetic tests cover conflicting values and failed duplicates
+for both estimators, including equivalent integer spellings.
 
 ## Repeat the comparison
 

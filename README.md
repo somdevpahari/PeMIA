@@ -1,16 +1,16 @@
 # PeMIA | Peptide Membrane Interaction Analysis
 
-> **P01 through P05 development build.** This branch includes
+> **Unreleased changes since v1.4.0.** The development build includes
 > [PACF cutoff selection](docs/PERMEABILITY.md#reusing-saved-cutoff-sensitivities),
 > [electrostatic window labels and paired errors](docs/OUTPUTS.md#nominal-core-and-nearest-zero),
 > [radial support](docs/radial-support.md),
 > [background neutralization](docs/SCIENTIFIC_CONTRACTS.md) and
 > [the compatibility review](docs/p05-compatibility.md).
-> The branch wheel retains the base version number. Identify it by its commit
+> The bundled wheel retains the base version number. Identify it by its commit
 > and [wheel checksum](validation/cpu-results.json). For the original release
 > use the [v1.4.0 tag](https://github.com/somdevpahari/PeMIA/tree/v1.4.0).
 
-**Version 1.4.0** · [MIT license](LICENSE) · Python 3.10+ · [Release notes](docs/release-notes.md)
+**Development based on v1.4.0** · [Changelog](CHANGELOG.md) · [MIT license](LICENSE) · Python 3.10+ · [Release notes](docs/release-notes.md)
 
 [![CPU tests on main](https://github.com/somdevpahari/PeMIA/actions/workflows/validation.yml/badge.svg?branch=main)](https://github.com/somdevpahari/PeMIA/actions/workflows/validation.yml)
 
@@ -30,7 +30,7 @@ PeMIA measures how peptide hydration, hydrogen bonding, lipid contacts and membr
 These commands use Bash and Python 3.12 on Linux. If you have already downloaded the source, start inside its root directory and skip the first two commands.
 
 ```bash
-git clone --branch review/p05-compatibility https://github.com/somdevpahari/PeMIA.git
+git clone --branch main https://github.com/somdevpahari/PeMIA.git
 cd PeMIA
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -105,7 +105,7 @@ The full CPU suite verifies the wheel against the source, parses the example arg
 
 ## Reproduce the original study
 
-This release contains PeMIA 1.4.0. The [study-reproducibility-v1 tag](https://github.com/somdevpahari/PeMIA/tree/study-reproducibility-v1) preserves the original software, commands and version assignments for the 931 windows. Follow the [study guide](docs/study.md) when reproducing those calculations. Start a new output directory for this installation. Its checkpoints use the `.pemia.pkl` suffix and a new source fingerprint.
+The [study-reproducibility-v1 tag](https://github.com/somdevpahari/PeMIA/tree/study-reproducibility-v1) preserves the original software, commands and version assignments for the 931 windows. Follow the [study guide](docs/study.md) when reproducing those calculations. Start a new output directory for this installation. Its checkpoints use the `.pemia.pkl` suffix and a new source fingerprint.
 
 ## Find what you need
 

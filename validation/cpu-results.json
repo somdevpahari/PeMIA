@@ -18,12 +18,12 @@
   "releases": {
     "1.4.0": {
       "tests": {
-        "modular": 295,
+        "modular": 299,
         "reader": 3,
         "reference": 167
       },
-      "total_passed": 465,
-      "source_tree_sha256": "1799654400c2b6fe2cae248d0ff01f54809287d8c3610e6e0c9fff12360fc425"
+      "total_passed": 469,
+      "source_tree_sha256": "c5f21ca0afbd4b40fa4b156a43affc5e935514cc9d8b861e3d2572268e8aeda3"
     }
   },
   "companion_checks": {
@@ -34,7 +34,7 @@
   "test_scope": "CPU only. Synthetic trajectories and standard reader fixtures. No original production trajectory replay, molecular dynamics, WHAM or GPU run.",
   "wheel": {
     "path": "dist/pemia-1.4.0-py3-none-any.whl",
-    "sha256": "b17a7235de2ff1987f14e85a3b55e21366e34112a8794e53cc2488e06f6b8954",
+    "sha256": "0e64ea80d7b852e64b2da718c2d101b7de609bb480317c5beab611b85ab6f6bc",
     "clean_environment_install": "passed",
     "dependency_check": "passed",
     "commands": [
@@ -43,7 +43,7 @@
       "permeability"
     ]
   },
-  "total_passed": 503,
+  "total_passed": 507,
   "rename_comparison": {
     "baseline_commit": "ddc20137bfd4e5a8036ab22f36e27390d1ef0902",
     "version": "1.4.0",
@@ -64,14 +64,14 @@
     "base_wheel_sha256": "45d3f35c641ec12b2cee83e95e7ba0cc1e0e3f4f751f851cca83483d0bfd3f6b",
     "base_source_tree_sha256": "4e4766f58f7874f418f4f6cb26cd6fea007615794f0334144c014d55f8c69ae1",
     "existing_checks": 399,
-    "additional_synthetic_checks": 104,
+    "additional_synthetic_checks": 108,
     "regression_cases": {
-      "P01": 47,
+      "P01": 51,
       "P02": 18,
       "P03": 15,
       "P04": 14,
       "P05": 10
     },
-    "parent_commit": "a675a6fbbb70ad58705812e2401feb3628728533"
+    "parent_commit": "132dc8bd0f685d408a3d8eebdf5802db41eb43be"
   }
 }

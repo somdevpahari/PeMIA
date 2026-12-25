@@ -202,8 +202,24 @@ def _check_number(raw: object, expected: object, name: str, context: str, *,
         raise ConfigurationError(f"{context}: conflicting {name} ({left} vs {right})")
 
 
+def _index_block_rows(rows: list[dict[str, str]], windows: dict[str, float]
+                      ) -> dict[tuple[str, int], dict[str, str]]:
+    """Reject duplicate participating keys before filtering by status or estimator."""
+    indexed = {}
+    for row in rows:
+        label = row.get("label", "")
+        if label not in windows:
+            continue
+        number = _block_id(row["block"], label)
+        key = label, number
+        if key in indexed:
+            raise ConfigurationError(f"duplicate diffusion table label {label!r} block {number}")
+        indexed[key] = row
+    return indexed
+
+
 def _sensitivity_blocks(metadata: dict, windows: dict[str, float],
-                        rows: list[dict[str, str]]) -> dict[tuple[str, int], dict]:
+                        rows: dict[tuple[str, int], dict[str, str]]) -> dict[tuple[str, int], dict]:
     """Join participating rows by identity before judging numerical eligibility."""
     saved = {}
     matched = set()
@@ -238,17 +254,9 @@ def _sensitivity_blocks(metadata: dict, windows: dict[str, float],
     if matched != windows.keys():
         raise ConfigurationError(f"metadata lacks required labels {sorted(windows.keys() - matched)}")
 
-    seen = set()
-    for row in rows:
-        label = row.get("label")
-        if label not in windows:
-            continue
-        number = _block_id(row["block"], label)
+    for key, row in rows.items():
+        label, number = key
         context = f"label {label!r} block {number}"
-        key = label, number
-        if key in seen:
-            raise ConfigurationError(f"duplicate diffusion table {context}")
-        seen.add(key)
         if key not in saved:
             raise ConfigurationError(f"metadata lacks {context}")
         block = saved[key]
@@ -267,8 +275,8 @@ def _sensitivity_blocks(metadata: dict, windows: dict[str, float],
         if status == "ok" and "pacf_D_cm2_s" in block:
             _check_number(row["pacf_D_cm2_s"], block["pacf_D_cm2_s"],
                           "primary PACF D", context, abs_tol=0.0)
-    if seen != saved.keys():
-        label, number = min(saved.keys() - seen)
+    if rows.keys() != saved.keys():
+        label, number = min(saved.keys() - rows.keys())
         raise ConfigurationError(f"diffusion table lacks label {label!r} block {number}")
     return saved
 
@@ -369,14 +377,11 @@ def read_diffusion_series(
             raise ConfigurationError(
                 f"{blocks_path} lacks columns: {', '.join(sorted(missing))}")
         depths = dict(zip(labels, xi))
-        saved = (_sensitivity_blocks(metadata, depths, block_rows)
+        indexed = _index_block_rows(block_rows, depths)
+        saved = (_sensitivity_blocks(metadata, depths, indexed)
                  if cutoff is not None else None)
         candidates: dict[int, dict[str, float]] = {}
-        for row in block_rows:
-            label = row.get("label", "")
-            if label not in depths:
-                continue
-            block = _block_id(row["block"], label)
+        for (label, block), row in indexed.items():
             status = (row[f"{estimator}_status"] or "").strip().lower()
             context = f"label {label!r} block {block}"
             reason = None
