@@ -16,11 +16,11 @@ import scipy
 
 from . import __version__
 from .crossovers import crossover_points
+from .electrostatic_states import electrostatic_states
 from .electrostatics import KCAL_PER_VOLT_PER_CHARGE
 from .io_utils import atomic_text, safe_label, source_tree_hash, write_json
 from .mda_support import versions as mda_versions
 from .models import AnalysisConfig, WindowResult
-from .statistics import count_valid_blocks, sem_from_block_values
 
 
 def numeric_text(value: float, digits: int = 17) -> str:
@@ -313,56 +313,6 @@ def write_diffusion_curves(prefix: str,
     return paths
 
 
-def _central_electrostatic_diagnostics(results: list[WindowResult], bulk_min: float):
-    if not results or "uelec_1d_eV" not in results[0].blocks:
-        return {}
-    xis = np.asarray([result.xi for result in results])
-    mask = xis >= bulk_min
-    central_index = int(np.argmin(np.abs(xis)))
-    shapes = {result.blocks["uelec_1d_eV"].shape for result in results}
-    if len(shapes) != 1 or not np.any(mask):
-        return {}
-    u = np.asarray([result.blocks["uelec_1d_eV"] for result in results]) \
-        * KCAL_PER_VOLT_PER_CHARGE
-    point = np.asarray([result.blocks["uelec_point_eV"] for result in results]) \
-        * KCAL_PER_VOLT_PER_CHARGE
-    u_rel = u[central_index] - u[mask].mean(axis=0)
-    point_rel = point[central_index] - point[mask].mean(axis=0)
-    u_full = (
-        results[central_index].series["uelec_1d_zref_eV"][0]
-        - np.mean([result.series["uelec_1d_zref_eV"][0]
-                   for result, is_bulk in zip(results, mask) if is_bulk])) \
-        * KCAL_PER_VOLT_PER_CHARGE
-    point_full = (
-        results[central_index].series["uelec_point_zref_eV"][0]
-        - np.mean([result.series["uelec_point_zref_eV"][0]
-                   for result, is_bulk in zip(results, mask) if is_bulk])) \
-        * KCAL_PER_VOLT_PER_CHARGE
-    difference = u_rel - point_rel
-    with np.errstate(divide="ignore", invalid="ignore"):
-        ratio = np.where(np.abs(point_rel) > 1e-12, u_rel / point_rel, np.nan)
-    nblocks = ratio.size
-    point_mean = float(point_full)
-    point_sem = sem_from_block_values(point_rel)
-    denominator_resolved = bool(
-        np.isfinite(point_sem) and point_sem >= 0
-        and abs(point_mean) > point_sem)
-    return {
-        "central_label": results[central_index].label,
-        "central_xi_nm": float(xis[central_index]),
-        "U_minus_U_point_mean_kcal": float(u_full - point_full),
-        "U_minus_U_point_sem_kcal": sem_from_block_values(
-            difference, min_valid=nblocks),
-        "coupling_efficiency": (float(u_full / point_full)
-                                if abs(point_full) > 1e-12 else float("nan")),
-        "coupling_efficiency_sem": sem_from_block_values(ratio, min_valid=nblocks),
-        "coupling_efficiency_valid_blocks": count_valid_blocks(ratio),
-        "coupling_denominator_mean_kcal": point_mean,
-        "coupling_denominator_sem_kcal": point_sem,
-        "coupling_denominator_resolved_1sem": denominator_resolved,
-    }
-
-
 def write_outputs(prefix: str, results: list[WindowResult],
                   config: AnalysisConfig, selected_analyses: tuple[str, ...],
                   requested_argv: list[str], failures: list[dict[str, str]],
@@ -371,6 +321,8 @@ def write_outputs(prefix: str, results: list[WindowResult],
     results = sorted(results, key=lambda result: result.xi)
     xis = np.asarray([result.xi for result in results])
     paths: dict[str, str] = {}
+    central_diagnostics, states = electrostatic_states(
+        results, config.bulk_min, config.nominal_core_label, config.nblocks)
     derived, electro_metadata = electrostatic_columns(results, config.bulk_min)
     paths["windows"] = f"{prefix}_windows.tsv"
     write_window_table(paths["windows"], results, derived)
@@ -452,8 +404,6 @@ def write_outputs(prefix: str, results: list[WindowResult],
         crossings = crossover_points(
             xis, difference, errors, config.crossover_lo, config.crossover_hi,
             config.crossover_nsigma)
-    central_diagnostics = _central_electrostatic_diagnostics(
-        results, config.bulk_min)
     paths["summary"] = f"{prefix}_summary.txt"
     with atomic_text(paths["summary"]) as handle:
         handle.write(f"PeMIA analysis suite {__version__}\n")
@@ -470,6 +420,14 @@ def write_outputs(prefix: str, results: list[WindowResult],
             handle.write(f"{key}\t{numeric_text(value)}\n")
         for key, value in central_diagnostics.items():
             handle.write(f"{key}\t{value if isinstance(value, (str, bool)) else numeric_text(value)}\n")
+        if states:
+            handle.write(f"nearest_zero_label\t{states['nearest_zero_label']}\n")
+            if config.nominal_core_label is not None:
+                handle.write(f"nominal_core_label\t{config.nominal_core_label}\n")
+                nominal = states["by_label"][config.nominal_core_label]
+                for name in ("xi_measured_nm", "U_minus_U_point_mean_kcal",
+                             "U_minus_U_point_sem_kcal"):
+                    handle.write(f"nominal_core_{name}\t{numeric_text(nominal[name])}\n")
         if crossings:
             for crossing, sem in crossings:
                 handle.write(
@@ -531,6 +489,7 @@ def write_outputs(prefix: str, results: list[WindowResult],
         "source_tree_sha256": source_tree_hash(package_root),
         "electrostatic_bulk_reference": electro_metadata,
         "central_electrostatic_diagnostics": central_diagnostics,
+        **({"electrostatic_states": states} if states else {}),
         "hbond_crossovers_nm": crossings,
         "windows": [{
             "label": result.label, "topology": result.topology,

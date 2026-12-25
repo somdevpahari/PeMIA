@@ -20,6 +20,11 @@ def validate_config(config: AnalysisConfig) -> tuple[str, ...]:
     errors = []
     selected = resolve_analyses(config.analyses)
     active = set(selected)
+    if config.nominal_core_label is not None:
+        if "electrostatics" not in active:
+            errors.append("--nominal-core-label requires electrostatics")
+        if not isinstance(config.nominal_core_label, str) or not config.nominal_core_label.strip():
+            errors.append("--nominal-core-label must be non-empty")
     trajectory_selected, diffusion_selected = split_analysis_stages(selected)
     if not isinstance(config.out, str) or not config.out.strip():
         errors.append("--out must be a non-empty prefix")

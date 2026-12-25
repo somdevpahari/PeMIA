@@ -146,6 +146,8 @@ def _add_normalized_feature_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--use-symmetrized-psi", action="store_true")
     parser.add_argument("--charged-atom-cutoff", type=float, default=0.5)
     parser.add_argument("--bulk-min", type=float, default=4.7)
+    parser.add_argument("--nominal-core-label",
+                    help="exact window label designated as the electrostatic core")
     parser.add_argument("--salt-cutoff", type=float, default=0.35)
     parser.add_argument("--near-radius", type=float, default=1.5)
     parser.add_argument("--far-radius", type=float, default=3.0)
@@ -305,6 +307,8 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common_science(xi, begin=60.0, stride=10)
     _add_runtime(xi)
     xi.add_argument("--bulk-min", type=float, default=4.7)
+    xi.add_argument("--nominal-core-label",
+                    help="exact window label designated as the electrostatic core")
     xi.add_argument("--zmax", type=float, default=10.0,
                     dest="electrostatics_zmax")
     xi.add_argument("--zbin", type=float, default=0.1,
@@ -606,6 +610,8 @@ def _config_from_args(args) -> AnalysisConfig:
         log_file=args.log_file, per_window=args.per_window,
         table_decimals=args.table_decimals, dry_run=args.dry_run,
         fail_fast=not args.keep_going)
+    if command in ("run", "xi"):
+        config.nominal_core_label = args.nominal_core_label
     if command == "run":
         names = (
             "hbond_da_cutoff", "hbond_angle_cutoff", "acceptor_mode",
@@ -819,6 +825,9 @@ def main(argv=None) -> int:
                         "combined trajectory+diffusion runs require --pullx-list "
                         "with '<pullx> <matching-label>' rows")
                 windows = attach_pullx_list(windows, args.pullx_list)
+        if (config.nominal_core_label is not None and
+                config.nominal_core_label not in {w.label for w in windows}):
+            parser.error(f"nominal core label {config.nominal_core_label!r} is absent from --list")
         if config.workers > len(windows):
             config = replace(config, workers=len(windows))
         log_file = args.log_file or (

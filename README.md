@@ -1,6 +1,8 @@
 # PeMIA | Peptide Membrane Interaction Analysis
 
-> **P01 development build.** This branch corrects [saved PACF cutoff selection](docs/PERMEABILITY.md#reusing-saved-cutoff-sensitivities).
+> **P01 through P02 development build.** This branch includes
+> [PACF cutoff selection](docs/PERMEABILITY.md#reusing-saved-cutoff-sensitivities) and
+> [electrostatic window labels and paired errors](docs/OUTPUTS.md#nominal-core-and-nearest-zero).
 > The branch wheel retains the base version number. Identify it by its commit
 > and [wheel checksum](validation/cpu-results.json). For the original release
 > use the [v1.4.0 tag](https://github.com/somdevpahari/PeMIA/tree/v1.4.0).
@@ -25,7 +27,7 @@ PeMIA measures how peptide hydration, hydrogen bonding, lipid contacts and membr
 These commands use Bash and Python 3.12 on Linux. If you have already downloaded the source, start inside its root directory and skip the first two commands.
 
 ```bash
-git clone --branch fix/p01-pacf-sensitivity https://github.com/somdevpahari/PeMIA.git
+git clone --branch fix/p02-nominal-core https://github.com/somdevpahari/PeMIA.git
 cd PeMIA
 python3.12 -m venv .venv
 source .venv/bin/activate
