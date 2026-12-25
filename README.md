@@ -1,9 +1,10 @@
 # PeMIA | Peptide Membrane Interaction Analysis
 
-> **P01 through P03 development build.** This branch includes
+> **P01 through P04 development build.** This branch includes
 > [PACF cutoff selection](docs/PERMEABILITY.md#reusing-saved-cutoff-sensitivities),
-> [electrostatic window labels and paired errors](docs/OUTPUTS.md#nominal-core-and-nearest-zero) and
-> [radial support](docs/radial-support.md).
+> [electrostatic window labels and paired errors](docs/OUTPUTS.md#nominal-core-and-nearest-zero),
+> [radial support](docs/radial-support.md) and
+> [background neutralization](docs/SCIENTIFIC_CONTRACTS.md).
 > The branch wheel retains the base version number. Identify it by its commit
 > and [wheel checksum](validation/cpu-results.json). For the original release
 > use the [v1.4.0 tag](https://github.com/somdevpahari/PeMIA/tree/v1.4.0).
@@ -28,7 +29,7 @@ PeMIA measures how peptide hydration, hydrogen bonding, lipid contacts and membr
 These commands use Bash and Python 3.12 on Linux. If you have already downloaded the source, start inside its root directory and skip the first two commands.
 
 ```bash
-git clone --branch fix/p03-radial-support https://github.com/somdevpahari/PeMIA.git
+git clone --branch fix/p04-background-charge https://github.com/somdevpahari/PeMIA.git
 cd PeMIA
 python3.12 -m venv .venv
 source .venv/bin/activate
