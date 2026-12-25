@@ -93,6 +93,12 @@ def electrostatic_states(results: list[WindowResult], bulk_min: float,
     ties = nearest_zero_labels((r.label, r.xi) for r in results)
     if nominal is not None and nominal not in {r.label for r in results}:
         raise ConfigurationError(f"nominal core label {nominal!r} has no successful result")
+    # Older Python callers can supply summary records without any block
+    # estimates. Preserve their tables without inferring a paired error.
+    if not any("uelec_1d_eV" in r.blocks or "uelec_point_eV" in r.blocks for r in results):
+        if nominal is not None:
+            raise ConfigurationError("nominal core reporting requires electrostatic blocks")
+        return {}, {}
     bulk = np.array([r.xi >= bulk_min for r in results])
     if not np.any(bulk):
         raise ConfigurationError(f"no electrostatic window has xi >= bulk-min {bulk_min:g} nm")
