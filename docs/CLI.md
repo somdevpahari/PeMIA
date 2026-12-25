@@ -152,7 +152,8 @@ Important controls are:
 - `--endpoint-tolerance-nm`, `--max-support-extension-nm`,
   `--min-histogram-relative-count`, `--min-histogram-contributors`: explicit
   endpoint-extension safeguards;
-- `--pacf-sensitivity-cutoff`: reuse a cutoff already saved in metadata;
+- `--pacf-sensitivity-cutoff` selects a stored PACF profile. It requires PACF,
+  `--metadata` and `--diffusion-blocks`. Zero uses the full available lag.
 - `--qc-policy warn|strict|ignore`: provisional output, rejection, or retained
   diagnostics;
 - `--plots/--no-plots`, `--plot-formats`: PNG/PDF/SVG diagnostic figures.

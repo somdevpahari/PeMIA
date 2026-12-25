@@ -21,12 +21,16 @@ from .core import (
     select_integration_grid,
     zero_pmf_profiles,
 )
+from .cutoffs import validate_request
 from .readers import read_diffusion_series, read_histogram, read_metadata, read_pmf
-from .types import PermeabilityConfig, PermeabilityResult, PermeabilityRun
+from .types import DiffusionSeries, PermeabilityConfig, PermeabilityResult, PermeabilityRun
 from .uncertainty import propagate_uncertainty
 
 
 def _validate_config(config: PermeabilityConfig) -> None:
+    validate_request(config.pacf_sensitivity_cutoff, config.estimators,
+                     has_blocks=config.diffusion_blocks_path is not None,
+                     has_metadata=config.metadata_path is not None)
     errors = []
     if config.path_mode not in {"half", "symmetric-full", "full"}:
         errors.append("path must be half, symmetric-full, or full")
@@ -93,12 +97,17 @@ def run_permeability(config: PermeabilityConfig,
     logger = logger or logging.getLogger("pemia")
     started = time.monotonic()
     logger.info("permeability: reading PMF and PeMIA diffusion outputs")
-    metadata = read_metadata(config.metadata_path)
+    metadata = read_metadata(config.metadata_path,
+                             unique_keys=config.pacf_sensitivity_cutoff is not None)
     pmf = read_pmf(config.pmf_path, config.pmf_bootstrap_path)
-    first_series = read_diffusion_series(
-        config.windows_path, config.diffusion_blocks_path,
-        config.estimators[0], metadata, config.pacf_sensitivity_cutoff,
-        config.vacf_min_r2)
+
+    def read_series(estimator: str) -> DiffusionSeries:
+        return read_diffusion_series(
+            config.windows_path, config.diffusion_blocks_path, estimator, metadata,
+            config.pacf_sensitivity_cutoff if estimator == "pacf" else None,
+            config.vacf_min_r2, min_valid_blocks=config.min_valid_blocks)
+
+    first_series = read_series(config.estimators[0])
 
     detected_unit = pmf.detected_energy_unit
     energy_unit = detected_unit if config.energy_unit == "auto" else config.energy_unit
@@ -190,11 +199,6 @@ def run_permeability(config: PermeabilityConfig,
     bootstrap_pmf = (None if bootstrap_full is None
                      else bootstrap_full[:, pmf_mask])
     path_factor = 2.0 if config.path_mode == "symmetric-full" else 1.0
-    min_valid_blocks = config.min_valid_blocks
-    if min_valid_blocks is None:
-        value = metadata.get("config", {}).get("min_valid_blocks", 2)
-        min_valid_blocks = int(value) if value is not None else 2
-
     logger.info(
         "permeability: xi %.6g..%.6g nm, sign=%s, PMF unit=%s, T=%.4g K, path=%s",
         target_xi[0], target_xi[-1], sign, energy_unit, temperature,
@@ -203,9 +207,7 @@ def run_permeability(config: PermeabilityConfig,
     qc_counts: dict[str, int] = {}
     any_diffusion_blocks = False
     for estimator_index, estimator in enumerate(config.estimators):
-        series = (first_series if estimator_index == 0 else read_diffusion_series(
-            config.windows_path, config.diffusion_blocks_path, estimator,
-            metadata, config.pacf_sensitivity_cutoff, config.vacf_min_r2))
+        series = first_series if estimator_index == 0 else read_series(estimator)
         if not np.allclose(series.xi_nm, first_series.xi_nm,
                            rtol=0.0, atol=1.0e-12):
             raise ConfigurationError(
@@ -218,15 +220,11 @@ def run_permeability(config: PermeabilityConfig,
             config.interpolation, endpoint_mode=endpoint_mode)
         block_diffusion = None
         if series.blocks_cm2_s is not None:
-            if len(series.block_ids) < min_valid_blocks:
-                raise ConfigurationError(
-                    f"{estimator.upper()} has {len(series.block_ids)} complete block "
-                    f"profiles; min-valid-blocks is {min_valid_blocks}")
             block_diffusion = interpolate_diffusion(
                 series.xi_nm, series.blocks_cm2_s, target_xi,
                 config.interpolation, endpoint_mode=endpoint_mode)
             any_diffusion_blocks = True
-            if config.pacf_sensitivity_cutoff is None:
+            if series.provenance.requested_cutoff is None:
                 block_mean = np.mean(series.blocks_cm2_s, axis=0)
                 relative = np.max(np.abs(block_mean - series.point_cm2_s)
                                   / series.point_cm2_s)
@@ -234,9 +232,6 @@ def run_permeability(config: PermeabilityConfig,
                     qc_messages.append(
                         f"{estimator.upper()} master-table means differ from block means "
                         f"by up to {relative:.3g} relative")
-        elif config.diffusion_blocks_path is not None:
-            raise ConfigurationError(
-                f"no complete correlated {estimator.upper()} block profiles remain")
 
         point_calculation = integrate_resistance(
             target_xi, point_pmf, point_diffusion, temperature, path_factor)
@@ -306,6 +301,7 @@ def run_permeability(config: PermeabilityConfig,
             cumulative_95_xi_nm=coordinate_at_fraction(
                 target_xi, point_calculation.cumulative_fraction, 0.95),
             diffusion_block_ids=series.block_ids,
+            provenance=series.provenance,
             diffusion_endpoint_extended=extended_mask.copy(),
             coverage_sensitivity=coverage_sensitivity)
         results.append(result)

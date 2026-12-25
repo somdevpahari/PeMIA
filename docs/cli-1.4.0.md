@@ -929,8 +929,8 @@ options:
   --max-diffusion-gap-nm MAX_DIFFUSION_GAP_NM
   --max-pmf-gap-nm MAX_PMF_GAP_NM
   --pacf-sensitivity-cutoff PACF_SENSITIVITY_CUTOFF
-                        reuse a cutoff stored in metadata without recomputing
-                        correlations (default: None)
+                        select a saved PACF cutoff (0 uses full lag). Requires
+                        PACF, --metadata and --diffusion-blocks (default: None)
   --min-valid-blocks MIN_VALID_BLOCKS
                         default: value in metadata, otherwise 2 (default:
                         None)

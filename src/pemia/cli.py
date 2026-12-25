@@ -46,9 +46,20 @@ def _workers(value: str) -> int:
     return parsed
 
 
+def _cutoff(value: str) -> float:
+    # Full-lag selection must be explicit. Reject a nonzero input rounded
+    # to zero when converted to double precision.
+    from decimal import Decimal
+
+    parsed = float(value)
+    if parsed == 0 and not Decimal(value).is_zero():
+        raise argparse.ArgumentTypeError("PACF cutoff underflows to zero")
+    return parsed
+
+
 def _cutoffs(value: str) -> tuple[float, ...]:
     try:
-        parsed = tuple(float(item.strip()) for item in value.split(",")
+        parsed = tuple(_cutoff(item.strip()) for item in value.split(",")
                        if item.strip())
     except ValueError as exc:
         raise argparse.ArgumentTypeError(
@@ -395,8 +406,9 @@ def build_parser() -> argparse.ArgumentParser:
     permeability.add_argument("--max-diffusion-gap-nm", type=float, default=0.25)
     permeability.add_argument("--max-pmf-gap-nm", type=float, default=0.05)
     permeability.add_argument(
-        "--pacf-sensitivity-cutoff", type=float, default=None,
-        help="reuse a cutoff stored in metadata without recomputing correlations")
+        "--pacf-sensitivity-cutoff", type=_cutoff, default=None,
+        help="select a saved PACF cutoff (0 uses full lag). Requires PACF, "
+             "--metadata and --diffusion-blocks")
     permeability.add_argument("--min-valid-blocks", type=int, default=None,
                               help="default: value in metadata, otherwise 2")
     permeability.add_argument("--confidence", type=float, default=0.95)
