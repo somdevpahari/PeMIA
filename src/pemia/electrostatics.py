@@ -51,7 +51,12 @@ def charge_weighted_coupling(charges, z, psi_grid, z_grid) -> float:
 
 def neutralizing_background(rho, dz: float, mode: str, net_charge: float,
                             area_nm2: float, occupied) -> np.ndarray:
-    """Apply occupied-slab jellium or retain atomically neutralized density."""
+    """Neutralize a mean density over the bins occupied in its own interval.
+
+    The grid has uniform slab width. A uniform background on the occupied
+    bins therefore subtracts their arithmetic mean density. The atom charge
+    and area arguments remain available for compatibility and validation.
+    """
     rho = np.asarray(rho, dtype=float).reshape(-1)
     if mode not in ("counterions", "jellium", "none"):
         raise ValueError("mode must be counterions, jellium or none")
@@ -60,11 +65,17 @@ def neutralizing_background(rho, dz: float, mode: str, net_charge: float,
     occupied = np.asarray(occupied, dtype=bool).reshape(-1)
     if occupied.size != rho.size:
         raise ValueError("occupied mask must match rho")
-    n_occupied = int(np.count_nonzero(occupied))
-    if n_occupied == 0 or area_nm2 <= 0 or dz <= 0:
-        raise ValueError("jellium requires occupied bins, positive area and dz")
+    if (not occupied.any() or not np.isfinite([area_nm2, dz]).all()
+            or area_nm2 <= 0 or dz <= 0):
+        raise ValueError("jellium requires occupied bins and finite positive area and dz")
+    if not np.isfinite(rho).all() or not np.isfinite(net_charge):
+        raise ValueError("jellium requires finite density and charge")
+    if np.any(rho[~occupied] != 0):
+        raise ValueError("jellium density must be zero outside the occupied bins")
     corrected = rho.copy()
-    corrected[occupied] -= net_charge / (area_nm2 * dz * n_occupied)
+    # Each frame has already been divided by its own area. Using the
+    # average atom charge divided by average area would lose that weighting.
+    corrected[occupied] -= rho[occupied].mean()
     return corrected
 
 

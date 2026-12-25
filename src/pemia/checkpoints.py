@@ -19,7 +19,7 @@ def analysis_fingerprint(config: AnalysisConfig,
     payload = config.to_dict()
     for key in ("out", "analyses", "workers", "start_method",
                 "progress_interval", "log_level", "log_file", "dry_run",
-                "fail_fast", "table_decimals"):
+                "fail_fast", "table_decimals", "nominal_core_label"):
         payload.pop(key, None)
     payload["resolved_analyses"] = list(selected_analyses)
     payload["suite_version"] = __version__

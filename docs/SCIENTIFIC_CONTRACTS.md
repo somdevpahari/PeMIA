@@ -79,6 +79,32 @@ work or PMF component. Raw and symmetrized potentials are both exported; raw is
 the primary default. Counterion neutralization removes the peptide and its
 nearest opposite ions as one neutral unit. `neutralize=none` is diagnostic only.
 
+### Uniform background
+
+For `--neutralize jellium`, the full window and each time block have their
+own support. A bin belongs to that support if at least one environment atom
+occupied it in any sampled frame of the interval. This includes occupied
+bins whose net charge is zero.
+
+Each frame contributes its charge histogram divided by its own lateral
+area and the common bin width. PeMIA averages these densities over frames,
+then subtracts the mean of the occupied bins from each occupied bin.
+This uniform background makes the integral of the corrected profile zero
+to floating-point precision. Framewise neutralization can give a different
+profile when occupancy changes. Earlier versions used the ratio of mean
+charge to mean area and shared the full occupancy mask with every block.
+
+Window metadata records `diagnostics.jellium.convention` as
+`mean_density_on_occupied_bins`. The `full` record and zero-based `blocks`
+list report frame and occupied-bin counts, mean area in nm², and the
+integrals `integrated_before_e` and `residual_e` in elementary charges.
+Both integrals use the interval's mean area times bin width times the sum
+of its density bins. When area varies, the first integral can differ from
+`environment_charge_raw_mean_e`, the average of the atom-charge sums.
+The full residual is also reported as `environment_charge_achieved_e`.
+
+### Bulk uncertainty
+
 The master table exports both the rev6-compatible within-window bulk SEM and a
 heterogeneity-aware bulk SEM. Their names remain explicit; one must not silently
 replace the other.

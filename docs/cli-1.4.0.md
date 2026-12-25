@@ -55,7 +55,8 @@ usage: pemia run [-h] -l LIST -o OUT --peptide PEPTIDE [--membrane MEMBRANE]
                  [--neutralize {counterions,jellium,none}]
                  [--use-symmetrized-psi]
                  [--charged-atom-cutoff CHARGED_ATOM_CUTOFF]
-                 [--bulk-min BULK_MIN] [--salt-cutoff SALT_CUTOFF]
+                 [--bulk-min BULK_MIN] [--nominal-core-label NOMINAL_CORE_LABEL]
+                 [--salt-cutoff SALT_CUTOFF]
                  [--near-radius NEAR_RADIUS] [--far-radius FAR_RADIUS]
                  [--ion-slab ION_SLAB] [--crossover-lo CROSSOVER_LO]
                  [--crossover-hi CROSSOVER_HI]
@@ -145,6 +146,8 @@ options:
   --use-symmetrized-psi
   --charged-atom-cutoff CHARGED_ATOM_CUTOFF
   --bulk-min BULK_MIN
+  --nominal-core-label NOMINAL_CORE_LABEL
+                        exact window label designated as the electrostatic core
   --salt-cutoff SALT_CUTOFF
   --near-radius NEAR_RADIUS
   --far-radius FAR_RADIUS
@@ -281,6 +284,7 @@ advanced D(s) fitting:
 | `--use-symmetrized-psi` | flag | `False` |  |
 | `--charged-atom-cutoff` | float | `0.5` |  |
 | `--bulk-min` | float | `4.7` |  |
+| `--nominal-core-label` | text | unset | Exact label in the window list. Requires electrostatics. |
 | `--salt-cutoff` | float | `0.35` |  |
 | `--near-radius` | float | `1.5` |  |
 | `--far-radius` | float | `3.0` |  |
@@ -510,7 +514,8 @@ usage: pemia xi [-h] -l LIST -o OUT --peptide PEPTIDE [--membrane MEMBRANE]
                 [--checkpoint-dir CHECKPOINT_DIR] [--no-checkpoints]
                 [--resume] [--per-window] [--table-decimals TABLE_DECIMALS]
                 [--keep-going] [--dry-run] [--overwrite] [-v]
-                [--bulk-min BULK_MIN] [--zmax ELECTROSTATICS_ZMAX]
+                [--bulk-min BULK_MIN] [--nominal-core-label NOMINAL_CORE_LABEL]
+                [--zmax ELECTROSTATICS_ZMAX]
                 [--zbin ELECTROSTATICS_ZBIN] [--psi-ref-margin PSI_REF_MARGIN]
                 [--neutralize {counterions,jellium,none}]
                 [--use-symmetrized-psi]
@@ -572,6 +577,8 @@ options:
                         (default: False)
   -v, --verbose
   --bulk-min BULK_MIN
+  --nominal-core-label NOMINAL_CORE_LABEL
+                        exact window label designated as the electrostatic core
   --zmax ELECTROSTATICS_ZMAX
   --zbin ELECTROSTATICS_ZBIN
   --psi-ref-margin PSI_REF_MARGIN
@@ -628,6 +635,7 @@ options:
 | `--overwrite` | flag | `False` |  |
 | `-v, --verbose` | flag | `False` |  |
 | `--bulk-min` | float | `4.7` |  |
+| `--nominal-core-label` | text | unset | Exact label in the window list. Requires electrostatics. |
 | `--zmax` | float | `10.0` |  |
 | `--zbin` | float | `0.1` |  |
 | `--psi-ref-margin` | float | `0.5` |  |
@@ -929,8 +937,8 @@ options:
   --max-diffusion-gap-nm MAX_DIFFUSION_GAP_NM
   --max-pmf-gap-nm MAX_PMF_GAP_NM
   --pacf-sensitivity-cutoff PACF_SENSITIVITY_CUTOFF
-                        reuse a cutoff stored in metadata without recomputing
-                        correlations (default: None)
+                        select a saved PACF cutoff (0 uses full lag). Requires
+                        PACF, --metadata and --diffusion-blocks (default: None)
   --min-valid-blocks MIN_VALID_BLOCKS
                         default: value in metadata, otherwise 2 (default:
                         None)

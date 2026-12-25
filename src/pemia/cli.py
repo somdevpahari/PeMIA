@@ -46,9 +46,20 @@ def _workers(value: str) -> int:
     return parsed
 
 
+def _cutoff(value: str) -> float:
+    # Full-lag selection must be explicit. Reject a nonzero input rounded
+    # to zero when converted to double precision.
+    from decimal import Decimal
+
+    parsed = float(value)
+    if parsed == 0 and not Decimal(value).is_zero():
+        raise argparse.ArgumentTypeError("PACF cutoff underflows to zero")
+    return parsed
+
+
 def _cutoffs(value: str) -> tuple[float, ...]:
     try:
-        parsed = tuple(float(item.strip()) for item in value.split(",")
+        parsed = tuple(_cutoff(item.strip()) for item in value.split(",")
                        if item.strip())
     except ValueError as exc:
         raise argparse.ArgumentTypeError(
@@ -135,6 +146,8 @@ def _add_normalized_feature_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--use-symmetrized-psi", action="store_true")
     parser.add_argument("--charged-atom-cutoff", type=float, default=0.5)
     parser.add_argument("--bulk-min", type=float, default=4.7)
+    parser.add_argument("--nominal-core-label",
+                    help="exact window label designated as the electrostatic core")
     parser.add_argument("--salt-cutoff", type=float, default=0.35)
     parser.add_argument("--near-radius", type=float, default=1.5)
     parser.add_argument("--far-radius", type=float, default=3.0)
@@ -294,6 +307,8 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common_science(xi, begin=60.0, stride=10)
     _add_runtime(xi)
     xi.add_argument("--bulk-min", type=float, default=4.7)
+    xi.add_argument("--nominal-core-label",
+                    help="exact window label designated as the electrostatic core")
     xi.add_argument("--zmax", type=float, default=10.0,
                     dest="electrostatics_zmax")
     xi.add_argument("--zbin", type=float, default=0.1,
@@ -395,8 +410,9 @@ def build_parser() -> argparse.ArgumentParser:
     permeability.add_argument("--max-diffusion-gap-nm", type=float, default=0.25)
     permeability.add_argument("--max-pmf-gap-nm", type=float, default=0.05)
     permeability.add_argument(
-        "--pacf-sensitivity-cutoff", type=float, default=None,
-        help="reuse a cutoff stored in metadata without recomputing correlations")
+        "--pacf-sensitivity-cutoff", type=_cutoff, default=None,
+        help="select a saved PACF cutoff (0 uses full lag). Requires PACF, "
+             "--metadata and --diffusion-blocks")
     permeability.add_argument("--min-valid-blocks", type=int, default=None,
                               help="default: value in metadata, otherwise 2")
     permeability.add_argument("--confidence", type=float, default=0.95)
@@ -594,6 +610,8 @@ def _config_from_args(args) -> AnalysisConfig:
         log_file=args.log_file, per_window=args.per_window,
         table_decimals=args.table_decimals, dry_run=args.dry_run,
         fail_fast=not args.keep_going)
+    if command in ("run", "xi"):
+        config.nominal_core_label = args.nominal_core_label
     if command == "run":
         names = (
             "hbond_da_cutoff", "hbond_angle_cutoff", "acceptor_mode",
@@ -807,6 +825,9 @@ def main(argv=None) -> int:
                         "combined trajectory+diffusion runs require --pullx-list "
                         "with '<pullx> <matching-label>' rows")
                 windows = attach_pullx_list(windows, args.pullx_list)
+        if (config.nominal_core_label is not None and
+                config.nominal_core_label not in {w.label for w in windows}):
+            parser.error(f"nominal core label {config.nominal_core_label!r} is absent from --list")
         if config.workers > len(windows):
             config = replace(config, workers=len(windows))
         log_file = args.log_file or (

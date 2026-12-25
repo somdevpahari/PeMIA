@@ -133,6 +133,7 @@ def _summary_row(run: PermeabilityRun,
 def _json_result(result: PermeabilityResult) -> dict:
     return {
         "estimator": result.estimator,
+        **asdict(result.provenance),
         "resistance_s_cm": result.resistance_s_cm,
         "log10_resistance_s_cm": result.log10_resistance_s_cm,
         "permeability_cm_s": result.permeability_cm_s,
@@ -143,6 +144,7 @@ def _json_result(result: PermeabilityResult) -> dict:
         "cumulative_50_xi_nm": result.cumulative_50_xi_nm,
         "cumulative_95_xi_nm": result.cumulative_95_xi_nm,
         "diffusion_block_ids": result.diffusion_block_ids,
+        "complete_profiles": len(result.diffusion_block_ids),
         "coverage_sensitivity": result.coverage_sensitivity,
     }
 
@@ -222,6 +224,12 @@ def write_permeability_outputs(
             + ("; ".join(run.uncertainty_sources) or "none") + "\n")
         for result in run.results:
             handle.write(f"\n[{result.estimator.upper()}]\n")
+            if result.provenance.requested_cutoff is not None:
+                source = result.provenance
+                handle.write(f"diffusion_source\t{source.diffusion_source}\n")
+                handle.write(f"requested_cutoff\t{source.requested_cutoff}\n")
+                handle.write(f"applied_cutoff\t{source.applied_cutoff}\n")
+                handle.write(f"lag_diagnostics\t{source.lag_diagnostics}\n")
             handle.write(f"resistance_s_cm\t{result.resistance_s_cm:.17g}\n")
             handle.write(
                 f"log10_resistance_s_cm\t{result.log10_resistance_s_cm:.17g}\n")

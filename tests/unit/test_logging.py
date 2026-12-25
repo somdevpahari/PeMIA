@@ -26,7 +26,8 @@ class TestLogging(unittest.TestCase):
             text = path.read_text()
             self.assertIn("Z INFO pid=", text)
             self.assertIn("probe", text)
-            for handler in logger.handlers:
+            for handler in logger.handlers[:]:
+                logger.removeHandler(handler)
                 handler.close()
 
     def test_inline_progress_is_also_persisted(self):
@@ -40,7 +41,8 @@ class TestLogging(unittest.TestCase):
             text = path.read_text()
             self.assertIn("progress windows=1/1", stream.getvalue())
             self.assertIn("progress windows=1/1", text)
-            for handler in logger.handlers:
+            for handler in logger.handlers[:]:
+                logger.removeHandler(handler)
                 handler.close()
 
     def test_reconfiguration_appends_instead_of_destroying_prior_log(self):
@@ -53,7 +55,8 @@ class TestLogging(unittest.TestCase):
             text = path.read_text()
             self.assertIn("first run", text)
             self.assertIn("second run", text)
-            for handler in logger.handlers:
+            for handler in logger.handlers[:]:
+                logger.removeHandler(handler)
                 handler.close()
 
     def test_window_geometry_summary_is_logged(self):

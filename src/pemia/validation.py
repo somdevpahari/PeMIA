@@ -20,6 +20,11 @@ def validate_config(config: AnalysisConfig) -> tuple[str, ...]:
     errors = []
     selected = resolve_analyses(config.analyses)
     active = set(selected)
+    if config.nominal_core_label is not None:
+        if "electrostatics" not in active:
+            errors.append("--nominal-core-label requires electrostatics")
+        if not isinstance(config.nominal_core_label, str) or not config.nominal_core_label.strip():
+            errors.append("--nominal-core-label must be non-empty")
     trajectory_selected, diffusion_selected = split_analysis_stages(selected)
     if not isinstance(config.out, str) or not config.out.strip():
         errors.append("--out must be a non-empty prefix")
@@ -167,6 +172,10 @@ def validate_config(config: AnalysisConfig) -> tuple[str, ...]:
                 not math.isfinite(value) or not 0 <= value < 1
                 for value in config.sensitivity_cutoffs)):
             errors.append("--sensitivity-cutoffs must contain values in [0, 1)")
+        elif len({float(f"{value:g}") for value in config.sensitivity_cutoffs}) != len(
+                config.sensitivity_cutoffs):
+            errors.append("--sensitivity-cutoffs must have distinct stored keys "
+                          "at six significant digits")
         if config.diffusion_mode not in ("corrected", "python-legacy", "cpp-legacy"):
             errors.append("--diffusion-mode must be corrected, python-legacy, or cpp-legacy")
         if config.block_boundaries not in ("auto", "half-open", "inclusive-legacy"):

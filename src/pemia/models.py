@@ -142,6 +142,7 @@ class AnalysisConfig:
     ds_s_increment: float = 1.0e-4
     ds_root_scan_points: int = 256
     ds_fit_points: int = 256
+    nominal_core_label: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

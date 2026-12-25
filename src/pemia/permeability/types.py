@@ -66,6 +66,21 @@ class HistogramData:
 
 
 @dataclass(frozen=True)
+class DiffusionProvenance:
+    """Input selection actually used for one estimator."""
+
+    diffusion_source: str = "master_table"
+    primary_cutoff: float | None = None
+    requested_cutoff: float | None = None
+    applied_cutoff: float | None = None
+    minimum_required_profiles: int | None = None
+    excluded_block_ids: tuple[int, ...] = ()
+    block_exclusions: tuple[dict[str, Any], ...] = ()
+    lag_diagnostics: str = "unavailable"
+    primary_lag_cap_blocks: int | None = None
+
+
+@dataclass(frozen=True)
 class DiffusionSeries:
     """One estimator's point profile and correlated time-block profiles."""
 
@@ -77,6 +92,7 @@ class DiffusionSeries:
     blocks_cm2_s: np.ndarray | None
     qc_counts: dict[str, int]
     qc_messages: tuple[str, ...]
+    provenance: DiffusionProvenance = field(default_factory=DiffusionProvenance)
 
 
 @dataclass(frozen=True)
@@ -104,6 +120,7 @@ class PermeabilityResult:
     diffusion_block_ids: tuple[int, ...]
     diffusion_endpoint_extended: np.ndarray
     coverage_sensitivity: dict[str, Any] = field(default_factory=dict)
+    provenance: DiffusionProvenance = field(default_factory=DiffusionProvenance)
 
 
 @dataclass(frozen=True)

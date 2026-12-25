@@ -172,24 +172,56 @@ are not 400 independent simulations: the diffusion side still has only four
 time blocks. Report the interval as a propagated sensitivity/uncertainty
 interval, alongside the point profile and block count.
 
-The point estimate always uses the primary PMF and master-table mean diffusion.
+The point estimate uses the primary PMF. By default it takes mean diffusion
+from the master table. Selecting a saved PACF cutoff changes the source of
+the PACF point estimate and its time-block profiles as described below.
 The summary separately reports the ensemble median, bounds, geometric mean,
 and log10 values. Because permeability can be highly skewed, the median and
 log10 interval are normally more informative than an arithmetic mean.
 
+### Block identity
+
+Every participating window label and integer block ID must identify a single
+row, for both PACF and VACF. For example, block IDs `0` and `00` denote
+the same block. A duplicate stops the run even if one row failed or the
+QC policy is `ignore`. Correct the source table before calculating
+permeability. The same block ID can occur in different windows.
+
 ## Reusing saved cutoff sensitivities
 
-The current metadata stores PACF block values for cutoffs 0.02, 0.01, 0.005,
-0.001, and 0. A saved alternative can be post-processed without the raw ACF:
+The default saved PACF grid is 0.02, 0.01, 0.005, 0.001 and 0. The explicit
+value 0 selects the full available lag. Omitting the option keeps the
+primary calculation, which can still run with only a PMF and a window table.
+To select a saved cutoff, use matching files from the same analysis.
 
 ```bash
-pemia permeability ... \
-  --estimators pacf \
-  --pacf-sensitivity-cutoff 0.005
+pemia permeability --pmf profile.xvg --windows trial_windows.tsv \
+  --diffusion-blocks trial_diffusion_blocks.tsv --metadata trial_metadata.json \
+  --path symmetric-full --estimators pacf --pacf-sensitivity-cutoff 0.005 \
+  --out trial_pacf_005
 ```
 
-Both the point diffusion profile and block ensemble are then rebuilt from that
-saved cutoff. A cutoff absent from metadata, a different maximum physical lag,
+Both supporting files and the PACF estimator are required, including under
+`--qc-policy ignore`. The requested threshold must be finite, in [0, 1)
+and unambiguous. PeMIA checks the original grid when available because the
+legacy writer stores keys with six significant digits. A missing key on an
+eligible block, conflicting records or duplicate identifiers stop processing
+before scientific outputs are written.
+
+Window labels and block IDs link the records. Each retained block must have
+successful status and a finite positive selected D for every participating
+window. Failed blocks and explicit null estimates remove the entire profile.
+The minimum is `--min-valid-blocks`, then the metadata setting, then two.
+PeMIA uses the same retained IDs for the pointwise mean D and for the
+uncertainty ensemble. A mixed run retains the independent VACF checks.
+
+The permeability JSON records the source, primary cutoff when known,
+requested and applied cutoffs, retained and excluded IDs and rejection
+reasons for each estimator. The primary lag-cap count is separate. When a
+different saved cutoff has no lag diagnostics, the result marks them
+unavailable and does not reuse the primary warning.
+
+A cutoff absent from metadata, a different maximum physical lag,
 or a new decay fit requires rerunning `pemia diffusion` from pullx. Raw correlation
 curves are useful for visual diagnosis but are not required for the standard
 resistance integral.

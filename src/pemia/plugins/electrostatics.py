@@ -44,7 +44,7 @@ class ElectrostaticsPlugin:
             self.block_of_frame[indices] = block_number
         self.rho_sum = np.zeros(nbins, dtype=float)
         self.rho_block_sums = np.zeros((config.nblocks, nbins), dtype=float)
-        self.occupied = np.zeros(nbins, dtype=bool)
+        self.block_occupied = np.zeros((config.nblocks, nbins), dtype=bool)
         self.environment_charge = np.zeros(nframes, dtype=float)
         self.area = np.zeros(nframes, dtype=float)
         self.peptide_z = np.zeros((nframes, resources.peptide.n_atoms), dtype=float)
@@ -79,27 +79,39 @@ class ElectrostaticsPlugin:
             raise GeometryError(
                 f"[{self.resources.window.label}] charge grid dropped "
                 f"{environment.n_atoms - int(occupancy.sum())} atoms")
-        self.occupied |= occupancy > 0
+        block = self.block_of_frame[k]
+        self.block_occupied[block] |= occupancy > 0
         rho_frame = charge_counts / (frame.area_nm2 * self.actual_zbin)
         self.rho_sum += rho_frame
-        self.rho_block_sums[self.block_of_frame[k]] += rho_frame
+        self.rho_block_sums[block] += rho_frame
         self.environment_charge[k] = float(environment.charges.sum())
 
-    def _potential(self, rho_mean, area_mean: float, net_mean: float):
+    def _potential(self, rho_sum, indices, occupied):
+        """Use a consistent mean density, area and occupancy for one interval."""
         config = self.resources.config
-        return potential_from_density(
-            rho_mean, area_mean, net_mean,
-            self.occupied, self.z_centres, self.actual_zbin,
+        rho_mean = rho_sum / indices.size
+        area_mean = float(self.area[indices].mean())
+        rho, raw, even = potential_from_density(
+            rho_mean, area_mean, float(self.environment_charge[indices].mean()),
+            occupied, self.z_centres, self.actual_zbin,
             config.electrostatics_zmax, config.psi_ref_margin,
             config.neutralize)
+        audit = None
+        if config.neutralize == "jellium":
+            audit = {
+                "frames": int(indices.size),
+                "occupied_bins": int(np.count_nonzero(occupied)),
+                "mean_area_nm2": area_mean,
+                "integrated_before_e": float(rho_mean.sum() * area_mean * self.actual_zbin),
+                "residual_e": float(rho.sum() * area_mean * self.actual_zbin),
+            }
+        return rho, raw, even, audit
 
     def finalize(self) -> PluginResult:
         config = self.resources.config
         all_indices = np.arange(self.resources.frame_indices.size)
-        rho, raw, even = self._potential(
-            self.rho_sum / all_indices.size,
-            float(self.area.mean()),
-            float(self.environment_charge.mean()))
+        rho, raw, even, full_audit = self._potential(
+            self.rho_sum, all_indices, self.block_occupied.any(axis=0))
         used = even if config.use_symmetrized_psi else raw
         u_frames = np.asarray([
             charge_weighted_coupling(self.q_peptide, self.peptide_z[i], used,
@@ -107,11 +119,12 @@ class ElectrostaticsPlugin:
             for i in all_indices], dtype=float)
         point_frames = self.q_total * np.interp(self.xi, self.z_centres, used)
         u_blocks, point_blocks = [], []
+        block_audits = []
         for block_number, indices in enumerate(self.frame_blocks):
-            _, block_raw, block_even = self._potential(
-                self.rho_block_sums[block_number] / indices.size,
-                float(self.area[indices].mean()),
-                float(self.environment_charge[indices].mean()))
+            _, block_raw, block_even, audit = self._potential(
+                self.rho_block_sums[block_number], indices, self.block_occupied[block_number])
+            if audit is not None:
+                block_audits.append({"block": block_number, **audit})
             block_used = block_even if config.use_symmetrized_psi else block_raw
             u_blocks.append(float(np.mean([
                 charge_weighted_coupling(
@@ -145,6 +158,12 @@ class ElectrostaticsPlugin:
             "potential_used": "symmetrized" if config.use_symmetrized_psi else "raw",
             "neutralization": config.neutralize,
         })
+        if full_audit is not None:
+            result.diagnostics["jellium"] = {
+                "convention": "mean_density_on_occupied_bins",
+                "full": full_audit,
+                "blocks": block_audits,
+            }
         if config.per_window:
             result.raw.update({
                 "electrostatics_environment_charge_e": self.environment_charge,

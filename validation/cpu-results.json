@@ -1,7 +1,7 @@
 {
   "package": "PeMIA",
   "primary_version": "1.4.0",
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "platform": "Linux x86_64",
   "python": "3.12.16",
   "environment": {
@@ -18,12 +18,12 @@
   "releases": {
     "1.4.0": {
       "tests": {
-        "modular": 191,
+        "modular": 299,
         "reader": 3,
         "reference": 167
       },
-      "total_passed": 361,
-      "source_tree_sha256": "4e4766f58f7874f418f4f6cb26cd6fea007615794f0334144c014d55f8c69ae1"
+      "total_passed": 469,
+      "source_tree_sha256": "c5f21ca0afbd4b40fa4b156a43affc5e935514cc9d8b861e3d2572268e8aeda3"
     }
   },
   "companion_checks": {
@@ -34,19 +34,16 @@
   "test_scope": "CPU only. Synthetic trajectories and standard reader fixtures. No original production trajectory replay, molecular dynamics, WHAM or GPU run.",
   "wheel": {
     "path": "dist/pemia-1.4.0-py3-none-any.whl",
-    "sha256": "45d3f35c641ec12b2cee83e95e7ba0cc1e0e3f4f751f851cca83483d0bfd3f6b",
+    "sha256": "0e64ea80d7b852e64b2da718c2d101b7de609bb480317c5beab611b85ab6f6bc",
     "clean_environment_install": "passed",
     "dependency_check": "passed",
     "commands": [
       "--version",
       "list-analyses",
-      "run --dry-run",
-      "run --analyses everything",
-      "run --analyses hbonds,coordination",
-      "diffusion --estimators both"
+      "permeability"
     ]
   },
-  "total_passed": 399,
+  "total_passed": 507,
   "rename_comparison": {
     "baseline_commit": "ddc20137bfd4e5a8036ab22f36e27390d1ef0902",
     "version": "1.4.0",
@@ -60,5 +57,21 @@
       "frames_per_s",
       "samples_per_s"
     ]
+  },
+  "development_build": {
+    "branch": "review/p05-compatibility",
+    "base_commit": "b2271cd3c57c55d8304eac60eff51d535c53feea",
+    "base_wheel_sha256": "45d3f35c641ec12b2cee83e95e7ba0cc1e0e3f4f751f851cca83483d0bfd3f6b",
+    "base_source_tree_sha256": "4e4766f58f7874f418f4f6cb26cd6fea007615794f0334144c014d55f8c69ae1",
+    "existing_checks": 399,
+    "additional_synthetic_checks": 108,
+    "regression_cases": {
+      "P01": 51,
+      "P02": 18,
+      "P03": 15,
+      "P04": 14,
+      "P05": 10
+    },
+    "parent_commit": "132dc8bd0f685d408a3d8eebdf5802db41eb43be"
   }
 }

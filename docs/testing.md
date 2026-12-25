@@ -1,5 +1,9 @@
 # Verification and test guide
 
+The P01 through P05 changes add 108 synthetic regression cases to the
+399 checks on [v1.4.0](https://github.com/somdevpahari/PeMIA/tree/v1.4.0).
+The source fingerprint and bundled wheel digest identify this development build.
+
 The full CPU workflow checks PeMIA 1.4.0, the installation wheel, both worker configurations, trajectory reading, the relaxation helper and representative-frame selection. The [study snapshot](study.md) contains the cross-version tests and historical command checks.
 
 ## Reproduce the checks
@@ -21,6 +25,8 @@ The full command requires MDAnalysisTests. It enables the spawned-worker compari
 PEMIA_RUN_SLOW_INTEGRATION=1 OPENBLAS_NUM_THREADS=1 python run_tests.py
 # Just the CLI tests for the endpoint policies added in 1.4.0
 PYTHONPATH=src python -m unittest discover -s tests/unit -p 'test_permeability_cli.py' -v
+# Regression tests for the development branches
+PYTHONPATH=src python -m unittest discover -s tests/unit -p 'test_p0*.py' -v
 # A paired synthetic example with one and two workers
 python tools/test_demo.py -v
 # Independent helpers
@@ -32,13 +38,18 @@ python selection/test_cluster.py
 
 | Suite | Passed |
 |---|---:|
-| Modular tests | 191 |
+| Original modular tests | 191 |
+| P01 regression tests | 51 |
+| P02 regression tests | 18 |
+| P03 regression tests | 15 |
+| P04 regression tests | 14 |
+| P05 regression tests | 10 |
 | MDAnalysis reader and worker tests | 3 |
 | Numerical reference tests | 167 |
 | Two-window demonstration | 8 |
 | Frame selection | 9 |
 | Standalone relaxation checks | 21 |
-| **Total** | **399** |
+| **Total** | **507** |
 
 The full local run had no skips. This count combines test cases and standalone checks. The [machine-readable record](../validation/cpu-results.json) identifies the environment and wheel. A regression test joins the [paired input lists](../examples/README.md) and checks their labels and file paths against the study manifest. In addition, the release check compares the wheel modules, README and license with the source tree, validates the wheel digest, parses all six argument templates and checks 14 signed dihedrals. Parsing the templates does not run an analysis on external data. The [archived NPAT example](https://github.com/somdevpahari/PeMIA/blob/study-reproducibility-v1/docs/REAL_DATA_VALIDATION.md) uses a separate dataset.
 

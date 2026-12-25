@@ -84,7 +84,39 @@ With direction (0, 0, -1) for a membrane-to-peptide vector, compare the
 sum of those signed means. With direction (0, 0, 1), compare their
 difference. Do not treat the raw field as a sign-adjusted mismatch.
 
-The central electrostatic diagnostic selects the minimum absolute mean
-coordinate. A guard can be selected. For a study with a prescribed core
-label, check central_label before reusing a paired error. Marginal errors
-alone cannot reconstruct the covariance of the two estimators.
+### Nominal core and nearest zero
+
+The legacy `central_electrostatic_diagnostics.central_label` still identifies
+the window with the smallest absolute mean coordinate. A guard can be
+closest. For exact ties, PeMIA orders the candidates by signed depth and
+then by label. The first candidate supplies the legacy diagnostic.
+
+Use `--nominal-core-label core` with `run` or `xi` to select a window whose
+exact label in the input list is `core`. This option requires electrostatics.
+PeMIA validates the label before opening trajectories and checks that the
+selected window succeeded before writing results. Omitting this option
+leaves the nominal label null. The summary identifies the geometric window
+and any explicit nominal selection separately.
+
+The JSON object `electrostatic_states` records both labels, all ties,
+the bulk reference labels and a `by_label` record for each window.
+The full-profile difference uses the full potential. For each zero-based
+block index, subtract the bulk mean at that index separately for the
+distributed and point estimates. Each entry in `blocks` retains both
+bulk-relative values and their difference in kcal/mol. The paired SEM
+is the sample standard deviation of the differences divided by the square
+root of the block count. It requires every block and at least two pairs.
+A missing estimate stays null. Marginal SEMs cannot recover covariance.
+
+Use a separate metadata entry for each system when selecting a paired
+error. The lookup below returns a value in kcal/mol or `None` for an
+unavailable match. Older files carry this error only for the central label.
+
+```python
+import json
+from pathlib import Path
+from pemia.electrostatic_states import paired_difference_sem
+
+runs = {"system_A": json.loads(Path("trial_metadata.json").read_text())}
+error = paired_difference_sem(runs, "system_A", "core", "U_minus_U_point")
+```
