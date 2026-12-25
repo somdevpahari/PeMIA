@@ -18,11 +18,11 @@
   "releases": {
     "1.4.0": {
       "tests": {
-        "modular": 256,
+        "modular": 271,
         "reader": 3,
         "reference": 167
       },
-      "total_passed": 426,
+      "total_passed": 441,
       "source_tree_sha256": "94349ab29b4d8bfa255fb350d7b812935fe9dbcaa45868987ca7b8f7f6e2e5f5"
     }
   },
@@ -34,7 +34,7 @@
   "test_scope": "CPU only. Synthetic trajectories and standard reader fixtures. No original production trajectory replay, molecular dynamics, WHAM or GPU run.",
   "wheel": {
     "path": "dist/pemia-1.4.0-py3-none-any.whl",
-    "sha256": "09218f3dcf83bd5bc15e144c0f193d915c9ab8100ae6d8a7b46daac974bc1f8d",
+    "sha256": "4499f5914da138178dc40a8026d9c0a7da8d819374d590ea768a4b50b2f554c0",
     "clean_environment_install": "passed",
     "dependency_check": "passed",
     "commands": [
@@ -43,7 +43,7 @@
       "permeability"
     ]
   },
-  "total_passed": 464,
+  "total_passed": 479,
   "rename_comparison": {
     "baseline_commit": "ddc20137bfd4e5a8036ab22f36e27390d1ef0902",
     "version": "1.4.0",
@@ -59,16 +59,17 @@
     ]
   },
   "development_build": {
-    "branch": "fix/p02-nominal-core",
+    "branch": "fix/p03-radial-support",
     "base_commit": "b2271cd3c57c55d8304eac60eff51d535c53feea",
     "base_wheel_sha256": "45d3f35c641ec12b2cee83e95e7ba0cc1e0e3f4f751f851cca83483d0bfd3f6b",
     "base_source_tree_sha256": "4e4766f58f7874f418f4f6cb26cd6fea007615794f0334144c014d55f8c69ae1",
     "existing_checks": 399,
-    "additional_synthetic_checks": 65,
+    "additional_synthetic_checks": 80,
     "regression_cases": {
       "P01": 47,
-      "P02": 18
+      "P02": 18,
+      "P03": 15
     },
-    "parent_commit": "2082e410e184caaa90babf7da4666a8c73a03ac1"
+    "parent_commit": "76abcd55e104af3473e68379f594f42a2bf476a8"
   }
 }

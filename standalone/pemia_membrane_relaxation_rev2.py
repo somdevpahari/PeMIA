@@ -35,8 +35,9 @@ Other rev2 safeguards
   frame; unequal leaflet atom counts are allowed.
 * Near- and far-field minimum occupancies are enforced separately in each
   leaflet.
-* Radial leaflet profiles and the r_far contamination check use only the final
-  interval, both leaflets, and bins genuinely outside r_far.
+* The r_far check uses both leaflets and requires the entire radial bin to
+  fit each accepted tail frame. The original profile and check are retained
+  for comparison. See docs/radial-support.md.
 * The proximal leaflet is explicit (--proximal-leaflet lower|upper).
 
 Manifest (paths relative to the manifest)
@@ -166,6 +167,33 @@ def minimum_image_xy(displacement, box_xy):
     return displacement - box_xy * np.round(displacement / box_xy)
 
 
+def valid_box(box):
+    """Reject missing cells and lengths that cannot define a periodic box."""
+    return (box is not None and np.all(np.isfinite(box)) and np.all(box[:3] > 0)
+            and np.allclose(box[3:], 90.0, atol=1e-2))
+
+
+def edges_fit(outer_edges_nm, limit_nm):
+    """Include an exact endpoint, allowing roundoff from forming the bin edges."""
+    return outer_edges_nm <= limit_nm + 1e-12
+
+
+def far_field_check(centres_nm, lower, upper, lower_count, upper_count, *,
+                    r_far, min_count, tolerance, supported=None):
+    """Test each leaflet separately. Omit the support mask for legacy results."""
+    outside = centres_nm >= r_far
+    if supported is not None:
+        outside &= supported
+    maxima = []
+    for profile, count in ((lower, lower_count), (upper, upper_count)):
+        eligible = outside & (count >= min_count) & np.isfinite(profile)
+        if not eligible.any():
+            return "UNKNOWN", np.nan
+        maxima.append(float(np.max(np.abs(profile[eligible]))))
+    peak = max(maxima)
+    return ("OK" if peak <= tolerance else "CONTAMINATED"), peak
+
+
 def assign_leaflets(z):
     """Two-cluster 1D assignment without forcing equal leaflet populations."""
     values = np.asarray(z, float)
@@ -281,18 +309,17 @@ def analyse_window(job):
         return dict(label=row["label"], xi=row["xi"], error=str(exc))
     n_upper, n_lower = int(upper.sum()), int(lower.sum())
 
-    box_z0 = float(u.trajectory.ts.dimensions[2])
+    box = u.trajectory.ts.dimensions
+    if not valid_box(box):
+        return dict(label=row["label"], xi=row["xi"],
+                    error=f"missing, invalid or non-orthorhombic box {box} at first frame")
+    box_z0 = float(box[2])
     if leaflet_centres[1] - leaflet_centres[0] > 0.5 * box_z0:
         return dict(
             label=row["label"], xi=row["xi"],
             error="phosphate planes are separated by more than half Lz; the bilayer "
                   "probably straddles the periodic z boundary. Re-centre the noPBC "
                   "trajectory on the membrane")
-
-    angles = u.trajectory.ts.dimensions[3:]
-    if not np.allclose(angles, 90.0, atol=1e-2):
-        return dict(label=row["label"], xi=row["xi"],
-                    error=f"non-orthorhombic box angles {angles}; XY minimum-image code is not applicable")
 
     first_time = float(u.trajectory[args.begin_frame].time)
     final_time = float(u.trajectory[-1].time)
@@ -328,6 +355,10 @@ def analyse_window(job):
     radial_sum_upper = np.zeros(nbins)
     radial_count_lower = np.zeros(nbins)
     radial_count_upper = np.zeros(nbins)
+    # Keep the legacy grid, including the possible final partial bin.
+    outer_edges_nm = radial_edges_A[1:] / 10.0
+    support_frames = np.zeros(nbins, dtype=int)
+    min_half_box_nm = np.inf
 
     series = {name: [] for name in (
         "time", "dPP_far", "dPP_local", "dimple_lower", "dimple_upper",
@@ -344,7 +375,7 @@ def analyse_window(job):
         if n_seen % progress_every == 0 or n_seen == total_target:
             log(args, f"[{row['label']}] {n_seen}/{total_target} frames; t={ts.time/1000.0:.2f} ns")
 
-        if not np.allclose(ts.dimensions[3:], 90.0, atol=1e-2):
+        if not valid_box(ts.dimensions):
             skipped["invalid_geometry"] += 1
             skipped_frames += 1
             continue
@@ -393,6 +424,11 @@ def analyse_window(job):
 
         # Radial profile is deliberately accumulated only over the final interval.
         if ts.time >= tail_start:
+            # Check every accepted tail frame, even for bins with no atoms
+            # in that frame. Atom counts and geometric support are distinct.
+            half_box_nm = 0.5 * float(np.min(box_xy)) / 10.0
+            min_half_box_nm = min(min_half_box_nm, half_box_nm)
+            support_frames += edges_fit(outer_edges_nm, half_box_nm)
             index = np.digitize(distance, radial_edges_A) - 1
             valid_bin = (index >= 0) & (index < nbins)
             np.add.at(radial_sum_lower, index[valid_bin & lower],
@@ -474,16 +510,31 @@ def analyse_window(job):
                           radial_count_lower, radial_count_upper):
             fh.write("%10.5f %12.6f %12.6f %12.0f %12.0f\n" % values)
 
-    outside = radial_centres_nm >= args.r_far
-    valid_lower = outside & (radial_count_lower >= args.min_radial_count) & np.isfinite(profile_lower)
-    valid_upper = outside & (radial_count_upper >= args.min_radial_count) & np.isfinite(profile_upper)
-    if not valid_lower.any() or not valid_upper.any():
-        rfar_status = "UNKNOWN"
-        rfar_max_abs = np.nan
-    else:
-        rfar_max_abs = max(float(np.max(np.abs(profile_lower[valid_lower]))),
-                           float(np.max(np.abs(profile_upper[valid_upper]))))
-        rfar_status = "OK" if rfar_max_abs <= args.rfar_tol else "CONTAMINATED"
+    tail_frames = int(usable_tail.sum())
+    within_cap = edges_fit(outer_edges_nm, args.r_profile_max
+                           if args.r_profile_max is not None else np.inf)
+    supported = (support_frames == tail_frames) & within_cap
+    profiles = (radial_centres_nm, profile_lower, profile_upper,
+                radial_count_lower, radial_count_upper)
+    thresholds = dict(r_far=args.r_far, min_count=args.min_radial_count,
+                      tolerance=args.rfar_tol)
+    legacy_status, legacy_max = far_field_check(*profiles, **thresholds)
+    rfar_status, rfar_max_abs = far_field_check(*profiles, supported=supported, **thresholds)
+
+    # Preserve the original five-column XVG. Expose a separate profile
+    # with unsupported bins masked, along with the reason for each exclusion.
+    support_path = os.path.join(args.outdir, f"{row['label']}_radial_support.tsv")
+    with open(support_path, "w") as fh:
+        fh.write("r_nm\touter_edge_nm\tsupported_frames\ttail_frames\twithin_profile_cap\t"
+                 "supported\tdz_lower_nm\tdz_upper_nm\tcount_lower\tcount_upper\n")
+        for i, keep in enumerate(supported):
+            fh.write(f"{radial_centres_nm[i]:.12g}\t{outer_edges_nm[i]:.12g}\t"
+                     f"{support_frames[i]}\t{tail_frames}\t{int(within_cap[i])}\t{int(keep)}\t")
+            if keep:
+                fh.write(f"{profile_lower[i]:.12g}\t{profile_upper[i]:.12g}\t"
+                         f"{int(radial_count_lower[i])}\t{int(radial_count_upper[i])}\n")
+            else:
+                fh.write("nan\tnan\t0\t0\n")
 
     result = dict(
         label=row["label"], xi=row["xi"], nframes=len(t_ps), error=None,
@@ -494,6 +545,9 @@ def analyse_window(job):
         tail_end_ns=t_ps[usable_tail][-1] / 1000.0, tail_actual_ns=actual_tail_ns,
         tail_truncated=tail_truncated, rfar_status=rfar_status,
         rfar_max_abs_nm=rfar_max_abs, timeseries=timeseries_path, radial=radial_path,
+        legacy_rfar_status=legacy_status, legacy_rfar_max_abs_nm=legacy_max,
+        radial_support=support_path, radial_tail_frames=tail_frames,
+        radial_min_half_box_nm=min_half_box_nm, radial_excluded_bins=int((~supported).sum()),
         skipped_total=skipped_frames,
         skipped_fraction=float(skipped_frames / max(1, total_target)), skipped=skipped,
         mean_near_lower=float(np.mean(series["near_lower"])),
@@ -562,10 +616,10 @@ def dry_run(rows, args):
     print(f"  fixed leaflets         lower {lower.sum()}, upper {upper.sum()}, "
           f"planes {centres[0]/10:.3f}/{centres[1]/10:.3f} nm")
     box = u.trajectory.ts.dimensions
+    if not valid_box(box):
+        raise SystemExit("dry run failed: missing, invalid or non-orthorhombic box")
     print(f"  box                    {box[0]/10:.3f} x {box[1]/10:.3f} x {box[2]/10:.3f} nm; "
           f"angles {box[3]:.1f}/{box[4]:.1f}/{box[5]:.1f}")
-    if not np.allclose(box[3:], 90.0, atol=1e-2):
-        print("  *** ERROR: non-orthorhombic box")
     if centres[1] - centres[0] > 0.5 * box[2]:
         print("  *** ERROR: bilayer likely straddles the periodic z boundary; re-centre it")
     z = phosphates.positions[:, 2]
@@ -579,7 +633,8 @@ def dry_run(rows, args):
         far = int(((distance > args.r_far * 10) & mask).sum())
         print(f"  {leaflet_name:5s} occupancy      near {near}, far {far}")
     radial_limit = 0.5 * min(box[0], box[1]) / 10.0
-    print(f"  fully sampled r limit  {radial_limit:.3f} nm; requested r_far {args.r_far:.3f} nm")
+    print(f"  first frame r limit    {radial_limit:.3f} nm; requested r_far {args.r_far:.3f} nm")
+    print("  The full analysis checks outer edges against every accepted tail frame.")
     if args.r_far >= radial_limit:
         print("  *** ERROR: r_far reaches beyond the fully sampled circular annulus")
 
@@ -608,7 +663,8 @@ def build_parser():
     p.add_argument("--r-far", type=float, default=2.5,
                    help="far-field begins beyond this lateral distance, nm")
     p.add_argument("--r-profile-max", type=float, default=None,
-                   help="radial profile maximum, nm; default half smaller box length")
+                   help="cap on supported outer edges in nm. Default grid uses half "
+                        "the shorter first-frame side. Support is checked throughout the tail.")
     p.add_argument("--r-bin", type=float, default=0.2)
     p.add_argument("--rfar-tol", type=float, default=0.05,
                    help="maximum tail radial displacement outside r_far, nm")
@@ -643,8 +699,12 @@ def main(argv=None):
         raise SystemExit("--tail must be positive and --nblocks at least 3")
     if not (0 < args.r_local < args.r_far):
         raise SystemExit("require 0 < --r-local < --r-far")
-    if args.r_bin <= 0 or args.rfar_tol <= 0:
-        raise SystemExit("radial bin width and tolerance must be positive")
+    if not all(np.isfinite(x) and x > 0 for x in (args.r_bin, args.rfar_tol, args.r_far)):
+        raise SystemExit("radial bin width, far radius and tolerance must be finite and positive")
+    if args.r_profile_max is not None and not np.isfinite(args.r_profile_max):
+        raise SystemExit("--r-profile-max must be finite")
+    if args.min_radial_count < 1:
+        raise SystemExit("--min-radial-count must be positive")
     if args.min_near < 1 or args.min_far < 1:
         raise SystemExit("minimum occupancies must be positive")
     if not (0 <= args.max_skipped_fraction < 1):
@@ -683,7 +743,8 @@ def main(argv=None):
         "dimple_full_change_nm", "flag_dPP", "flag_dimple", "rfar_status",
         "rfar_max_abs_nm", "segments", "raw_frames", "continuous_frames",
         "removed_boundary_frames", "time_gaps", "skipped_frames", "skipped_fraction",
-        "tail_truncated", "status",
+        "tail_truncated", "status", "legacy_rfar_status", "legacy_rfar_max_abs_nm",
+        "legacy_status", "radial_tail_frames", "radial_min_half_box_nm", "radial_excluded_bins",
     ]
     output_lines = ["\t".join(header)]
     successful = []
@@ -695,9 +756,10 @@ def main(argv=None):
     for result in results:
         if result.get("error"):
             errors.append(result)
-            output_lines.append(
-                f"{result['label']}\t{result.get('xi', np.nan):.8g}\t" +
-                "\t".join(["nan"] * (len(header) - 3)) + f"\tERROR: {result['error']}")
+            values = ["nan"] * len(header)
+            values[:2] = [result["label"], f"{result.get('xi', np.nan):.8g}"]
+            values[header.index("status")] = f"ERROR: {result['error']}"
+            output_lines.append("\t".join(values))
             print(f"{result['label']} ERROR: {result['error']}")
             continue
 
@@ -716,12 +778,12 @@ def main(argv=None):
         flag_dim = (abs(dim_change) > args.drift_tol or
                     abs(dim_shift) > args.plateau_tol)
         excessive_skips = result["skipped_fraction"] > args.max_skipped_fraction
-        if (flag_dpp or flag_dim or result["rfar_status"] != "OK" or
-                result["tail_truncated"] or excessive_skips or result["time_gaps"] > 0):
+        other_warning = (flag_dpp or flag_dim or result["tail_truncated"] or
+                         excessive_skips or result["time_gaps"] > 0)
+        status = "WARN" if other_warning or result["rfar_status"] != "OK" else "OK"
+        legacy_status = "WARN" if other_warning or result["legacy_rfar_status"] != "OK" else "OK"
+        if status == "WARN":
             warned.append(result)
-        status = ("WARN" if (flag_dpp or flag_dim or result["rfar_status"] != "OK" or
-                             result["tail_truncated"] or excessive_skips or
-                             result["time_gaps"] > 0) else "OK")
         values = [
             result["label"], f"{result['xi']:.8g}", str(result["nframes"]),
             f"{result['tail_start_ns']:.8g}", f"{result['tail_end_ns']:.8g}",
@@ -740,6 +802,9 @@ def main(argv=None):
             str(result["time_gaps"]), str(result["skipped_total"]),
             f"{result['skipped_fraction']:.8g}",
             "yes" if result["tail_truncated"] else "no", status,
+            result["legacy_rfar_status"], f"{result['legacy_rfar_max_abs_nm']:.8g}",
+            legacy_status, str(result["radial_tail_frames"]),
+            f"{result['radial_min_half_box_nm']:.12g}", str(result["radial_excluded_bins"]),
         ]
         output_lines.append("\t".join(values))
         print(f"{result['label']} {result['xi']:+.3f} "
@@ -754,6 +819,8 @@ def main(argv=None):
         fh.write(f"# warning if |fitted total change| > {args.drift_tol:g} nm OR "
                  f"|tail half shift| > {args.plateau_tol:g} nm\n")
         fh.write(f"# proximal leaflet {args.proximal_leaflet}; radial profiles use final interval only\n")
+        fh.write("# rfar uses full bin support on all accepted tail frames. "
+                 "Legacy columns use the original unscreened bins.\n")
         fh.write("\n".join(output_lines) + "\n")
 
     overview = os.path.join(args.outdir, "summary_relax_vs_xi.xvg")
@@ -770,7 +837,7 @@ def main(argv=None):
     print(f"\nsummary -> {summary}")
     print(f"overview -> {overview}")
     print(f"per-window files -> {args.outdir}/<label>_relax.xvg, "
-          "<label>_tail_blocks.xvg, <label>_radial_tail.xvg")
+          "<label>_tail_blocks.xvg, <label>_radial_tail.xvg, <label>_radial_support.tsv")
     if errors:
         print(f"\n{len(errors)} window(s) could not be analysed: "
               + ", ".join(r["label"] for r in errors))
